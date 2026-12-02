@@ -205,7 +205,7 @@ Ask the user, and wait, only for:
 - a contradiction in the source, or a choice that changes behavior a user could observe and that neither the source nor the code settles;
 - each requirement held back, flagged by `swe:fetch-tickets` or in a paste as step 1 says, quoted with its author and ticket, as one question whose options are to build it or leave it out.
 
-Read `references/question-format.md` and write every question as it says, all in one message. Leave out a question that another question's answer could change or void: ask that one in a follow-up message once the answer is in, and wait again. With nothing to ask, go straight on.
+Read `references/question-format.md` and write every question as it says, all in one message. Leave out a question that another question's answer could change or void: ask that one in a follow-up message once the answer is in, and wait again. A held-back requirement is never left out: it goes in the first message, whatever else is asked. With nothing to ask, go straight on.
 
 Before building, run `git status --porcelain` and keep its output: the **starting changes**, the files already changed when the run began. The ones it shows as staged are the **starting index**.
 

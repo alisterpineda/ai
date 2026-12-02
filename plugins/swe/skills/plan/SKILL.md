@@ -143,7 +143,7 @@ Collect what only the user can settle:
 - scope questions, such as whether a ticket's child items are in;
 - derived criteria from step 2, as one question: its body lists them, numbered, each with its quoted source line, and its options are to accept them as listed or to correct them.
 
-Mention a ticket the tracker reports closed. Read `references/question-format.md` and write every question as it says. Send them in one message, leaving out a question that another question's answer could change or void: ask that one in a follow-up message once the answer is in. Wait after each message. With nothing to ask and no derived criteria, send nothing and go on.
+Mention a ticket the tracker reports closed. Read `references/question-format.md` and write every question as it says. Send them in one message, leaving out a question that another question's answer could change or void: ask that one in a follow-up message once the answer is in. A held-back requirement is never left out: it goes in the first message, whatever else is asked. Wait after each message. With nothing to ask and no derived criteria, send nothing and go on.
 
 Everything else gets the **cautious reading**: the one that changes the least and is easiest to undo, listed in the plan under Cautious readings. That includes an open question the source asks outright when its answer changes no behavior a user could observe (a docstring, a name, comment or test style): it is not a question for the user.
 
