@@ -94,6 +94,11 @@ argument-hint: "[--worker-model <name>] [--worker-effort <level>] [--review-mode
 #   fast-tier workers start missing criteria that only a read shows, widen
 #   the read before moving workers up a tier. Check output needs no rule:
 #   all 158 check runs already piped it through `tail` or `grep`.
+# - Step 4 runs the project's checks first and skips a unit's own check they
+#   already ran. It used to run each unit's check and then the project's, so
+#   a unit's test ran twice. In one run on a repo whose test project spent
+#   4.5 minutes on fixture setup per invocation, whatever the filter, each
+#   repeat cost about 5 minutes.
 # - Workers and reviews default to the delegate model and effort in
 #   references/delegate-model.md: one row per session model, one column per
 #   role, each cell a model and an effort, so the session looks its answer
@@ -220,7 +225,7 @@ To delegate a group, start one subagent on the worker model, at the worker effor
 
 Whoever built it, check every unit of the group yourself:
 
-1. Run each unit's own check, then the project's checks once.
+1. Run the project's checks once. Then run each unit's own check that they didn't already run: a test the project's test command ran is checked, so don't run it again.
 2. Check the group's scope. Run `git status --porcelain` and `git diff --stat`, and compare their output with the previous group's, or with the starting changes for the first group: the files that differ are the files the group changed. Every file the group's units name is among them, or already holds the unit's work when step 2 found it built. Search the lines the group added, new files included, for the source's labels: no name, comment, or message carries one.
 3. Read these, and hold each against its unit and criteria:
    - the diff of each changed file that no unit of the group names: it is something a unit needs, and nothing beyond the group's units changed;
