@@ -17,6 +17,10 @@ argument-hint: "[context]"
 # - Updating a spec in place is spec's own exception to path.md's "every run
 #   writes a new file", which stays right for plan and diagnose. Numbers hold
 #   across an update because plans cite criteria by number.
+# - references/question-format.md has identical copies in plan and implement;
+#   the repo's check script fails when they differ, so edit all three together.
+#   core:ideate holds the same block inline in its SKILL.md: change both
+#   together. The gaps-ask eval pins the block's fixed marks.
 ---
 
 # Spec
@@ -39,16 +43,7 @@ Work out what each section of the spec will say before writing the file. A **gap
 - **The user's decision**: ask it.
 - **A decision the conversation deferred or declined, or a fact no one in the conversation has**: open question.
 
-Ask every user's-decision gap in one round, then wait for the answers. Number the questions, continuing the conversation's numbering when it has one, and give each its options and a recommendation with its reason:
-
-```
-❓ **Q<n> – <short title>**: <the question>
-
-- **(a) <option>.** <what it means>
-- **(b) <option>.** <what it means>
-
-➡️ **(a).** <why>
-```
+Ask every user's-decision gap in one round, then wait for the answers. Read `references/question-format.md` and write every question as it says.
 
 An answer becomes a decision. A question the user skips, and a gap their answers open up, becomes an open question: ask one round only. With no user's-decision gaps, go straight to step 3.
 

@@ -1,6 +1,8 @@
 ---
 name: ideate
 description: Interview the user in rounds until you share an understanding of a plan, design, or decision, in any domain. Use when the user explicitly asks to be grilled, interviewed, stress-tested, or to have holes poked in a plan, design, or decision, or to work through one together before acting. Not for interviews that produce content, such as a Q&A write-up, a mock job interview, or a quiz. A single question with a clear answer gets a direct answer instead.
+# Maintainer notes (frontmatter never reaches the model):
+# - swe's spec, plan and implement hold this question block in their references/question-format.md: change both together. The trigger-grill-me-terse eval pins its fixed marks here, as spec/gaps-ask, plan/questions and implement/ask-open-choice do there.
 ---
 
 # Ideate

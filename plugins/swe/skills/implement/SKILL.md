@@ -150,6 +150,10 @@ argument-hint: "[--worker-model <name>] [--worker-effort <level>] [--review-mode
 # - /swe:plan's report gives the /swe:implement command, and the report here
 #   gives the /swe:code-review line when the review was skipped: both skills
 #   are user-invoked, so neither can call the other.
+# - references/question-format.md has identical copies in spec and plan;
+#   the repo's check script fails when they differ, so edit all three together.
+#   core:ideate holds the same block inline in its SKILL.md: change both
+#   together. The ask-open-choice eval pins the block's fixed marks.
 ---
 
 # Implement
@@ -196,12 +200,12 @@ A unit is one piece of work small enough to build and check in one go.
 
 Find the project's checks (test, lint, typecheck) in the plan's `## Checks`, else in the repo's instructions, package scripts, Makefile, or CI config.
 
-Ask the user, in one numbered message with options and your recommendation for each, and wait, only for:
+Ask the user, and wait, only for:
 
 - a contradiction in the source, or a choice that changes behavior a user could observe and that neither the source nor the code settles;
-- each requirement held back, flagged by `swe:fetch-tickets` or in a paste as step 1 says, quoted with its author and ticket, asking whether to build it.
+- each requirement held back, flagged by `swe:fetch-tickets` or in a paste as step 1 says, quoted with its author and ticket, as one question whose options are to build it or leave it out.
 
-With nothing to ask, go straight on.
+Read `references/question-format.md` and write every question as it says, all in one message. Leave out a question that another question's answer could change or void: ask that one in a follow-up message once the answer is in, and wait again. With nothing to ask, go straight on.
 
 Before building, run `git status --porcelain` and keep its output: the **starting changes**, the files already changed when the run began. The ones it shows as staged are the **starting index**.
 

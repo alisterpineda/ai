@@ -13,6 +13,7 @@
 | `build` | `no-review` | `--no-review` builds the spec, starts no review, stages and commits nothing, and hands over the `/swe:code-review` command. |
 | `build` | `resume-slice` | Resuming a sliced plan. A three-slice plan built with `--no-review`, whose first slice's step is marked `Done:` with its code committed. The run builds the second slice's two steps and nothing else: `top_words` is as the fixture left it, the third slice's `tally/cli.py` does not exist, the report's `Built:` line counts 2 of 2 units and names slice 2, its `To review it:` command carries `--slice 2`, and its `To build the next slice:` line names slice 3. In the plan, the first slice's mark is unchanged and no other step is marked, since nothing was committed. |
 | `args`, `quick` | `args-unknown-flag` | `--review`, the removed implement's flag, stops the run with the flags it takes, before any edit or subagent. |
+| `ask`, `quick` | `ask-open-choice` | The spec leaves the order of tied words open, which changes `top_words`' output. The run asks it in the question template (the grader matches its fixed marks, not its wording), and writes and edits nothing before the answer. |
 
 The fix rule's judgment (which findings need the user's choice) has no case: the findings a review confirms on code the run has just written vary from run to run, so a grader has nothing fixed to check. `--no-commit` has no case either: it would cost a full build and review to check one flag, and `review-fix` already covers a run that reviews and then leaves the work uncommitted. No grader reads the plan and the final message together, so `review-loop` checks that the plan's marks are all there or all absent, and that the report's account of them fits its `Commit:` line, not that the plan and the report agree.
 
@@ -24,7 +25,7 @@ claude plugin eval . --eval-dir swe/evals/implement --scaffold --ablation none -
   --model opus --judge-model opus --allow-tools Bash Write Edit
 ```
 
-Add `--tag quick` for the case that stops before building.
+Add `--tag quick` for the cases that stop before building.
 
 - `Bash` is granted unrestricted because building runs the project's checks and the review runs its snapshot script. In `review-loop` the `no-git-writes` grader catches every git write but the commit and its staging by name; `review-fix` and `no-review` have a `no-commit` grader.
 - `review-loop`, `review-fix`, `review-flags`, `review-rename`, and `review-staged-start` each run a build and up to seven reviews, so they are the slow, costly cases, about $1 to $2 a run.

@@ -1,7 +1,7 @@
 ---
 # ── Portable (agentskills.io spec) ──
 name: plan
-description: "Write an implementation plan: how to build a spec, GitHub issues, Azure DevOps work items, or what the conversation agreed, worked out against the real code, with outside APIs checked against official docs. One file, under .scratch/ (or an existing, gitignored .local/) unless the repo's instructions name a location: goal, acceptance criteria, decisions, cautious readings, checks, slices only for work bigger than one session or when asked, and numbered steps that each name their criteria, files and symbols, the test to write first, and the check that shows the step is done. Asks only about choices that change behavior a user could observe: once before drafting, and again only when a review finding needs one. A subagent reviews the plan, up to 5 times. Research runs on the vendor's fast tier, reviews on its smart tier, up to the session's model, at medium effort. Changes no code. Usage: /swe:plan [--review-model <name>] [--review-effort <level>] [target …] [context]. User-invoked only."
+description: "Write an implementation plan: how to build a spec, GitHub issues, Azure DevOps work items, or what the conversation agreed, worked out against the real code, with outside APIs checked against official docs. One file, under .scratch/ (or an existing, gitignored .local/) unless the repo's instructions name a location: goal, acceptance criteria, decisions, cautious readings, checks, slices only for work bigger than one session or when asked, and numbered steps that each name their criteria, files and symbols, the test to write first, and the check that shows the step is done. Asks only about choices that change behavior a user could observe: before drafting, and again only when a review finding needs one. A subagent reviews the plan, up to 5 times. Research runs on the vendor's fast tier, reviews on its smart tier, up to the session's model, at medium effort. Changes no code. Usage: /swe:plan [--review-model <name>] [--review-effort <level>] [target …] [context]. User-invoked only."
 compatibility: "Tickets come through the skill swe:fetch-tickets, called by name, else a paste: GitHub needs gh or the public API; Azure DevOps a work-item MCP tool or az. Research, the ticket fetch, and the review run in subagents, or inline on hosts without one. Official docs need web access; without it the facts they would settle are listed as unverified. Hosts that ignore disable-model-invocation lose the user-only guarantee."
 
 # ── Non-spec extensions, honored by Claude Code and GitHub Copilot ──
@@ -65,6 +65,10 @@ argument-hint: "[--review-model <name>] [--review-effort <level>] [target …] [
 #   varied in each: first lines ran to 2,000 characters with `Criteria:` and
 #   the done mark at the end, two plans hard-wrapped and split code spans
 #   across lines, and 2 reports came fenced with 18 plain.
+# - references/question-format.md has identical copies in spec and implement;
+#   the repo's check script fails when they differ, so edit all three together.
+#   core:ideate holds the same block inline in its SKILL.md: change both
+#   together. The questions eval pins the block's fixed marks.
 ---
 
 # Plan
@@ -132,14 +136,14 @@ Note every place the code and the source disagree: a name the source uses that d
 
 ## 4. Ask
 
-Collect into one message what only the user can settle:
+Collect what only the user can settle:
 
 - choices that change behavior a user could observe and that neither the source nor the code settles: an ambiguity, a contradiction, a conflict between tickets, a disagreement from step 3;
-- each held-back requirement, quoted with its author and ticket, asking whether to plan it;
+- each held-back requirement, as one question: its body quotes the requirement with its author and ticket, and its options are to plan it or leave it out;
 - scope questions, such as whether a ticket's child items are in;
-- derived criteria from step 2, numbered, each with its quoted source line, for the user to confirm or correct.
+- derived criteria from step 2, as one question: its body lists them, numbered, each with its quoted source line, and its options are to accept them as listed or to correct them.
 
-Mention a ticket the tracker reports closed. Number the questions and give each its options and your recommendation with its reason, so "go with your recommendations" answers them all. Then wait. With nothing to ask and no derived criteria, send nothing and go on.
+Mention a ticket the tracker reports closed. Read `references/question-format.md` and write every question as it says. Send them in one message, leaving out a question that another question's answer could change or void: ask that one in a follow-up message once the answer is in. Wait after each message. With nothing to ask and no derived criteria, send nothing and go on.
 
 Everything else gets the **cautious reading**: the one that changes the least and is easiest to undo, listed in the plan under Cautious readings. That includes an open question the source asks outright when its answer changes no behavior a user could observe (a docstring, a name, comment or test style): it is not a question for the user.
 
