@@ -279,26 +279,16 @@ Workers: <n> workers built <n> units on <worker model> at <worker effort> effort
 |---|---|---|---|
 | <n>. <name> | <the group's number> | worker / session / taken over | passed / failed: <what> |
 
-<each cautious reading, one per line, when there are any>
-<each check that was already failing, with its command, when there are any>
+Cautious readings:
+- <each cautious reading, one bullet each>
+
+Already failing:
+- <each check that was already failing, with its command>
+
 <the stop, when a unit ended the run: the unit, what failed, what you tried>
 
-Review: <n> reviews, <clean | nothing left to fix | stopped at the limit | review <n> did not report: <why>>; <n> findings fixed, <n> deferred, <n> unfixed | skipped: <--no-review | a unit ended the run | <why the first review did not report>>
-<when the review ran: Review model: <review model>, <review effort> effort>
-<when the review ran: Findings per review: <the number each review confirmed, in order, comma-separated>>
-
-<when the review ran, each list that has entries>
-Fixed:
-- <title> (<files the fix changed>): <what changed>
-
-Deferred:
-- <title> (<file:line>): <the defect>. <the choice it waits on | It was in the tree before this run.>
-
-Noted:
-- <title> (<file:line>): <the defect>. <Minor, found by review <n>. | The fix didn't hold. | The fix may not have held: review <n> found it again, unverified.>
-
-Unfixed:
-- <title> (<file:line>): <the defect>. <The fix didn't hold. | Its fix failed the checks and was undone. | Found by the last review.>
+<when a review reported: the review block, as `references/review-loop.md` gives it>
+<otherwise: Review: skipped: <--no-review | a unit ended the run | <why the first review did not report>>>
 
 <when step 8 wrote entries: Open findings: <n> recorded in <plan path>>
 
@@ -309,14 +299,15 @@ Commit: <short sha> <title> | not committed: <--no-commit | the review was skipp
 <when it did not commit: Everything is uncommitted and unstaged[, apart from <the renames the run made with `git mv`>][ and what was staged before the run].>
 <when it did not commit and the source is a plan with steps: The plan's steps are still unmarked. Commit this work in this conversation and I'll mark the ones that passed `Done:` with the commit.>
 
-<when the review was skipped: Review it: `/swe:code-review[ --uncommitted][ --spec <path>][ --slice <n>]`>
-<when slices remain: Next slice: `/swe:implement <path> slice <n>`>
+<when the review was skipped: To review it: `/swe:code-review[ --uncommitted][ --spec <path>][ --slice <n>]`>
+<when slices remain: To build the next slice: `/swe:implement <path> slice <n>`>
 ````
 
 - End each line that another line follows directly with two spaces, markdown's hard line break, apart from table rows and list bullets: without it, a host that renders markdown joins those lines into one paragraph.
-- Keep the blank line before each of `Fixed:`, `Deferred:`, `Noted:` and `Unfixed:`, and after the last bullet: without it, a markdown host reads the next line as part of the bullet above.
+- Each list is its label and then one bullet per entry, with a blank line before the label and after the last bullet: without it, a markdown host reads the next line as part of the bullet above. Leave out a list, label included, when it has no entries.
+- The command lines are the last lines: nothing follows them.
 
-In the `Review it:` line, ` --uncommitted` appears when the index holds staged changes, ` --spec <path>` appears when the source is a file, and ` --slice <n>` when the run built one slice of a plan.
+In the `To review it:` line, ` --uncommitted` appears when the index holds staged changes, ` --spec <path>` appears when the source is a file, and ` --slice <n>` when the run built one slice of a plan.
 
 ## 8. Update the plan
 

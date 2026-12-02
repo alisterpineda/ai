@@ -39,7 +39,8 @@ argument-hint: "[--spec <path>] [--slice <n>] [--review-model <name>] [--review-
 #   fails isn't taken for one a fix broke. Those failures are reported and
 #   left: the loop fixes what a review confirms.
 # - The `Review:`, `Review model:` and `Findings per review:` lines and the
-#   four lists are implement's, word for word, so the two reports read alike.
+#   four lists are in references/review-loop.md, the copy shared with
+#   implement, so the two reports read alike.
 # - references/delegate-model.md is copied from implement; see its notes.
 ---
 
@@ -85,27 +86,15 @@ Your final message is this template, sent as plain markdown with no code fence a
 
 ````
 Reviewed: <n> files of uncommitted changes[ against <spec path>[, slice <n>]]
-<each check that was already failing, with its command, when there are any>
 
-Review: <n> reviews, <clean | nothing left to fix | stopped at the limit | review <n> did not report: <why>>; <n> findings fixed, <n> deferred, <n> unfixed | did not run: <why the first review did not report>
-<when the review ran: Review model: <review model>, <review effort> effort>
-<when the review ran: Findings per review: <the number each review confirmed, in order, comma-separated>>
+Already failing:
+- <each check that was already failing, with its command>
 
-<when the review ran, each list that has entries>
-Fixed:
-- <title> (<files the fix changed>): <what changed>
-
-Deferred:
-- <title> (<file:line>): <the defect>. <the choice it waits on>
-
-Noted:
-- <title> (<file:line>): <the defect>. <Minor, found by review <n>. | The fix didn't hold. | The fix may not have held: review <n> found it again, unverified.>
-
-Unfixed:
-- <title> (<file:line>): <the defect>. <The fix didn't hold. | Its fix failed the checks and was undone. | Found by the last review.>
+<when a review reported: the review block, as `references/review-loop.md` gives it>
+<otherwise: Review: did not run: <why the first review did not report>>
 
 Nothing was staged or committed[, apart from <the renames the run made with `git mv`>].
 ````
 
 - End each line that another line follows directly with two spaces, markdown's hard line break, apart from table rows and list bullets: without it, a host that renders markdown joins those lines into one paragraph.
-- Keep the blank line before each of `Fixed:`, `Deferred:`, `Noted:` and `Unfixed:`, and after the last bullet: without it, a markdown host reads the next line as part of the bullet above.
+- Each list is its label and then one bullet per entry, with a blank line before the label and after the last bullet: without it, a markdown host reads the next line as part of the bullet above. Leave out a list, label included, when it has no entries.

@@ -61,3 +61,28 @@ The loop ended, by the first of these that fits:
 - **clean**: the last review confirmed nothing.
 - **stopped at the limit**: the last review the limit allows confirmed a finding.
 - **nothing left to fix**: every finding the last review confirmed was deferred, noted, or left unfixed.
+
+## The review block
+
+When at least one review reported, your skill's report holds this block where its template names it. Keep the first line as worded, filling in the values; word the entries yourself.
+
+````
+Review: <n> reviews, <clean | nothing left to fix | stopped at the limit | review <n> did not report: <why>>; <n> findings fixed, <n> deferred, <n> unfixed
+Review model: <review model>, <review effort> effort
+Findings per review: <the number each review confirmed, in order, comma-separated>
+
+Fixed:
+- <title> (<files the fix changed>): <what changed>
+
+Deferred:
+- <title> (<file:line>): <the defect>. <the choice it waits on | It was in the tree before this run.>
+
+Noted:
+- <title> (<file:line>): <the defect>. <Minor, found by review <n>. | The fix didn't hold. | The fix may not have held: review <n> found it again, unverified.>
+
+Unfixed:
+- <title> (<file:line>): <the defect>. <The fix didn't hold. | Its fix failed the checks and was undone. | Found by the last review.>
+````
+
+- End the `Review:` and `Review model:` lines with two spaces, markdown's hard line break: without it, a host that renders markdown joins the three lines into one paragraph.
+- Each list is its label and then one bullet per entry, with a blank line before the label and after the last bullet: without it, a markdown host reads the next line as part of the bullet above. Leave out a list, label included, when it has no entries.

@@ -114,10 +114,24 @@ On an update, edit the file in place and keep its structure:
 
 ## 5. Report
 
-Reply with the file path, the count of decisions, criteria, and open questions, and any work the spec implies outside itself. If Decisions came out empty, add one line suggesting `core:ideate` to work through the design first.
+Your final message is this template, sent as plain markdown with no code fence around it. Keep its first two lines and the plan line as worded, filling in the values; word the rest yourself.
+
+````
+Spec: <path>
+<n> decisions, <n> criteria, <n> open questions.
+
+<the work the spec implies outside itself, in a sentence or two, when there is any>
+<when Decisions came out empty: one line suggesting `core:ideate` to work through the design first>
+
+To plan it: `/swe:plan <path>`
+````
+
+- End the `Spec:` line with two spaces, markdown's hard line break: without it, a host that renders markdown joins the first two lines into one.
+- `<path>` is the spec's path relative to the current directory, or the absolute path when the spec sits outside it.
+- The plan line is the last line: nothing follows it.
 
 Done when the file exists, every in-scope decision from the conversation appears in it, and every gap is answered or an open question.
 
 ## 6. Later answers
 
-When the user, later in this conversation, settles one of the spec's open questions or reverses one of its decisions, update the file as step 4 describes, then report the new counts.
+When the user, later in this conversation, settles one of the spec's open questions or reverses one of its decisions, update the file as step 4 describes, then send step 5's report again with the new counts.

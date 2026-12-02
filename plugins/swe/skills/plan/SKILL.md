@@ -212,12 +212,12 @@ Review again when this review fixed anything. Stop when a review fixes nothing, 
 
 ## 7. Report
 
-Your final message is this template, sent as plain markdown with no code fence around it. Keep the wording of its first three lines, the `Review model:` and `Findings per review:` lines, the `Cautious readings:` and `Unfixed findings:` lines, and the build line, filling in the values; word the rest yourself.
+Your final message is this template, sent as plain markdown with no code fence around it. Keep the wording of its first three lines, the `Review model:` and `Findings per review:` lines, the `Cautious readings:` and `Unfixed:` lines, and the build line, filling in the values; word the rest yourself.
 
 ````
 Plan: <path>
 <n> criteria, <n> steps[, <n> slices]; <n> decisions, <n> cautious readings.
-Review: <n> reviews[, inline]; <n> findings fixed, <n> rejected, <n> unfixed.
+Review: <n> reviews[, inline], <clean | stopped at the limit>; <n> findings fixed, <n> rejected, <n> unfixed.
 <when a subagent ran a review: Review model: <review model>, <review effort> effort>
 Findings per review: <the number each review reported, in order, comma-separated>
 
@@ -226,13 +226,14 @@ Findings per review: <the number each review reported, in order, comma-separated
 Cautious readings:
 - <each cautious reading, one bullet each>
 
-Unfixed findings:
+Unfixed:
 - <each unfixed finding, with what it found and where>
 
 To build it: `/swe:implement <path>[ slice 1]`
 ````
 
 - End each line from `Plan:` through `Findings per review:` with two spaces, markdown's hard line break: without it, a host that renders markdown joins those lines into one paragraph.
+- The loop ended `clean` when the last review led to no fix, and `stopped at the limit` when review 5 still led to one.
 - `<path>` is the plan's path relative to the current directory, or the absolute path when the plan sits outside it.
-- List every cautious reading, in the plan's order and without bold labels. Leave out `Cautious readings:` or `Unfixed findings:`, with its bullets, when there are none.
+- List every cautious reading, in the plan's order and without bold labels. Leave out `Cautious readings:` or `Unfixed:`, with its bullets, when there are none.
 - The build line is the last line: nothing follows it. Its command ends with ` slice 1` only when the plan has slices.
