@@ -269,7 +269,7 @@ When the source is a plan with numbered steps, update it as step 8 says before t
 
 ## 7. Report
 
-Your final message is this template. Keep its first two lines, the `Review:`, `Open findings:` and `Commit:` lines, and the command lines as worded, filling in the values; word the rest yourself.
+Your final message is this template, sent as plain markdown with no code fence around it. Keep its first two lines, the `Review:`, `Open findings:` and `Commit:` lines, and the command lines as worded, filling in the values; word the rest yourself.
 
 ````
 Built: <n> of <n> units from <source path, ticket refs, or the conversation>[, slice <n>]
@@ -290,12 +290,16 @@ Review: <n> reviews, <clean | nothing left to fix | stopped at the limit | revie
 <when the review ran, each list that has entries>
 Fixed:
 - <title> (<files the fix changed>): <what changed>
+
 Deferred:
 - <title> (<file:line>): <the defect>. <the choice it waits on | It was in the tree before this run.>
+
 Noted:
 - <title> (<file:line>): <the defect>. <Minor, found by review <n>. | The fix didn't hold. | The fix may not have held: review <n> found it again, unverified.>
+
 Unfixed:
 - <title> (<file:line>): <the defect>. <The fix didn't hold. | Its fix failed the checks and was undone. | Found by the last review.>
+
 <when step 8 wrote entries: Open findings: <n> recorded in <plan path>>
 
 Commit: <short sha> <title> | not committed: <--no-commit | the review was skipped | the review ended <how> | <n> findings unfixed | nothing changed | <file> held changes from before the run | <file> was staged before the run | <the state `HEAD` is in> | <the question or failure that stopped the commit>>
@@ -308,6 +312,9 @@ Commit: <short sha> <title> | not committed: <--no-commit | the review was skipp
 <when the review was skipped: Review it: `/swe:code-review[ --uncommitted][ --spec <path>][ --slice <n>]`>
 <when slices remain: Next slice: `/swe:implement <path> slice <n>`>
 ````
+
+- End each line that another line follows directly with two spaces, markdown's hard line break, apart from table rows and list bullets: without it, a host that renders markdown joins those lines into one paragraph.
+- Keep the blank line before each of `Fixed:`, `Deferred:`, `Noted:` and `Unfixed:`, and after the last bullet: without it, a markdown host reads the next line as part of the bullet above.
 
 In the `Review it:` line, ` --uncommitted` appears when the index holds staged changes, ` --spec <path>` appears when the source is a file, and ` --slice <n>` when the run built one slice of a plan.
 

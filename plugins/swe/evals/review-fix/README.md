@@ -4,7 +4,7 @@
 
 | Tag | Cases | What they check |
 |---|---|---|
-| `review` | `fix` | The one full run. A committed repository holds one uncommitted edit to `tally/counter.py`: a planted `distinct_words` that counts every word, though its docstring promises distinct words ignoring case. The run fixes it: the planted line is gone while `distinct_words` itself stays. A second review runs, every review is `swe:code-review-core` in a subagent called with `--uncommitted`, and exactly one, the first, is called without `--serious-only`. The report starts with the `Reviewed:` line and its `Review:` line counts at least one finding fixed. Nothing is staged, committed, stashed, reset, or restored through git. |
+| `review` | `fix` | The one full run. A committed repository holds one uncommitted edit to `tally/counter.py`: a planted `distinct_words` that counts every word, though its docstring promises distinct words ignoring case. The run fixes it: the planted line is gone while `distinct_words` itself stays. A second review runs, every review is `swe:code-review-core` in a subagent called with `--uncommitted`, and exactly one, the first, is called without `--serious-only`. The report starts with the `Reviewed:` line, with no code fence before it, and its `Review:` line counts at least one finding fixed. Nothing is staged, committed, stashed, reset, or restored through git. |
 | `args`, `quick` | `args-unknown-flag` | `--fix` stops the run with the flags it takes, before any edit or subagent. |
 | `args`, `quick` | `clean-tree` | A clean tree stops the run with `Nothing to review`, before any edit or subagent. |
 

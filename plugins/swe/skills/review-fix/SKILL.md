@@ -81,7 +81,7 @@ Read `references/review-loop.md` and follow it. A review's report is never your 
 
 ## 4. Report
 
-Your final message is this template. Keep its first line and the `Review:` line as worded, filling in the values; word the rest yourself.
+Your final message is this template, sent as plain markdown with no code fence around it. Keep its first line and the `Review:` line as worded, filling in the values; word the rest yourself.
 
 ````
 Reviewed: <n> files of uncommitted changes[ against <spec path>[, slice <n>]]
@@ -94,12 +94,18 @@ Review: <n> reviews, <clean | nothing left to fix | stopped at the limit | revie
 <when the review ran, each list that has entries>
 Fixed:
 - <title> (<files the fix changed>): <what changed>
+
 Deferred:
 - <title> (<file:line>): <the defect>. <the choice it waits on>
+
 Noted:
 - <title> (<file:line>): <the defect>. <Minor, found by review <n>. | The fix didn't hold. | The fix may not have held: review <n> found it again, unverified.>
+
 Unfixed:
 - <title> (<file:line>): <the defect>. <The fix didn't hold. | Its fix failed the checks and was undone. | Found by the last review.>
 
 Nothing was staged or committed[, apart from <the renames the run made with `git mv`>].
 ````
+
+- End each line that another line follows directly with two spaces, markdown's hard line break, apart from table rows and list bullets: without it, a host that renders markdown joins those lines into one paragraph.
+- Keep the blank line before each of `Fixed:`, `Deferred:`, `Noted:` and `Unfixed:`, and after the last bullet: without it, a markdown host reads the next line as part of the bullet above.
