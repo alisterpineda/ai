@@ -1,7 +1,7 @@
 ---
 # ── Portable (agentskills.io spec) ──
 name: implement
-description: "Implement decided work: a plan, a spec, GitHub issues, Azure DevOps work items, or what the conversation agreed. The session's model orchestrates: it splits the work into units, hands the well-specified ones to worker subagents, grouping units in the same files, builds the tiny and the judgment-heavy ones itself, and checks each worker's units before the next starts. It then reviews the result with swe:code-review-core, fixes what needs no choice from you, and reviews again, up to 7 times; --no-review skips that. Workers run on the vendor's fast tier, reviews on its smart tier, up to the session's model, at medium effort. When the review leaves nothing open, it makes one commit, never pushed; --no-commit, a skipped review, or a file that already held uncommitted changes leaves the work uncommitted. Usage: /swe:implement [--worker-model <name>] [--worker-effort <level>] [--review-model <name>] [--review-effort <level>] [--no-review] [--no-commit] [target …] [context]. User-invoked only."
+description: "Implement decided work: a plan, a spec, GitHub issues, Azure DevOps work items, or what the conversation agreed. The session's model orchestrates: it splits the work into units, hands the well-specified ones to worker subagents, builds the tiny and the judgment-heavy ones itself, and checks each worker's units. It then reviews the result with swe:code-review-core, fixes what needs no choice from you, and reviews again, up to 7 times; --no-review skips that. Workers run on the vendor's fast tier, reviews on its smart tier, up to the session's model, at medium effort. When the review leaves nothing open, it makes one commit, never pushed; --no-commit, a skipped review, or a file that already held uncommitted changes leaves the work uncommitted. On a plan, the context `findings` settles its open findings. Usage: /swe:implement [--worker-model <name>] [--worker-effort <level>] [--review-model <name>] [--review-effort <level>] [--no-review] [--no-commit] [target …] [context]. User-invoked only."
 compatibility: "Workers need a subagent tool, else the session builds every unit; where it takes no model, workers and reviews use the session's. Tickets come through the skill swe:fetch-tickets, called by name, else a paste: GitHub needs gh or the public API; Azure DevOps a work-item MCP tool or az. The review runs the skill swe:code-review-core, called by name in a subagent, or inline without one; unreachable, the review is skipped. Hosts that ignore disable-model-invocation lose the user-only guarantee."
 
 # ── Non-spec extensions, honored by Claude Code and GitHub Copilot ──
@@ -70,6 +70,26 @@ argument-hint: "[--worker-model <name>] [--worker-effort <level>] [--review-mode
 #   findings were duplication smells, and they would bury the defects. A
 #   worker's Noticed defects go in too: one named a defect that reached the
 #   user as a bug ten minutes after the report listed it last.
+# - Each open finding carries a kind and a recommendation, and the context
+#   `findings` runs a pass that settles them (references/findings-pass.md).
+#   Over 45 runs that recorded findings, the user followed up about ten times
+#   with the same typed turns: "what about the open findings", "what do you
+#   recommend and why", "agreed", "run the review loop, then commit", "remove
+#   the open findings". The session re-read the code to recommend, since an
+#   entry held only the choice, and sorted the list each time into decisions,
+#   no-choice fixes, and entries to leave. The recommendation is written with
+#   the finding, by the session that still has the context. Leaving is a kind
+#   of its own because the first recommendation twice leaned toward a fix and
+#   flipped when the user asked "are we overthinking this?".
+# - The pass is a context word, not a flag or a skill: it reads like `slice 2`,
+#   and a skill would copy steps 3 to 6. It asks one question per `decide`
+#   entry and one for all `leave` entries, and builds `fix` entries unasked.
+#   Its review gets no --spec: the plan's criteria would read as unmet against
+#   a diff this small, and an answer may overturn a plan decision on purpose.
+# - The `To settle` line appears only when no slice remains: a later slice can
+#   still remove a finding's site, and the findings were only ever raised at
+#   a plan's end. Known limit: after a slice left uncommitted, the pass builds
+#   and reviews but can't commit, since its files held changes at the start.
 # - Groups run one at a time in the one working tree. No parallel workers and
 #   no worktrees: in measured runs nearly every unit shared a file with an
 #   earlier one, and a worktree's setup costs more than a 2 to 5 minute unit.
@@ -182,7 +202,7 @@ ARGUMENTS: $ARGUMENTS
 
 A model no flag set, or one the subagent tool rejects, is the delegate model for its role, and an effort no flag set is the delegate effort for its role: read `references/delegate-model.md` for both, and take the Worker column for the worker model and effort and the Reviewer column for the review's. When the subagent tool takes no effort, or rejects the level, that subagent runs at your own effort, and so does a review you run yourself for want of a subagent tool: wherever your report names that level, write `the session's` in its place, and add why after the word `effort`: `(the subagent tool took none)`, `(<level> was rejected)`, or `(no subagent tool)`.
 - **Targets** come first: one path to an existing file that states what to build (a plan, a spec, any format), or one or more GitHub issue or Azure DevOps work-item URLs.
-- **Context** is the rest, from the first word that isn't a target. It narrows what gets built ("slice 2", "steps 4 to 6", "only the CLI part").
+- **Context** is the rest, from the first word that isn't a target. It narrows what gets built ("slice 2", "steps 4 to 6", "only the CLI part"), or asks for a plan's open findings ("findings").
 - With no target, the source is the **conversation**: its latest plan, Shared understanding, or Agreed fix, or else what it agreed on. If it agreed on nothing, stop and ask what to build.
 
 Stop when a leading word looks like a path or URL but names no existing file, GitHub issue, or Azure DevOps work item: name it, and say which targets implement takes.
@@ -193,7 +213,8 @@ For tickets, fetch every URL in one call to the skill `swe:fetch-tickets`, by na
 
 A unit is one piece of work small enough to build and check in one go.
 
-- **A plan with numbered steps**: each step not marked `Done:` is a unit, in the plan's order, as written. Entries under its `## Open findings` are not units. When the plan has slices and the context names none, build the first slice with an unfinished step and stop there. A slice's steps are the ones under its heading, or the ones tagged with its number. A step is marked only once its work is committed (step 8), so an unmarked step's work may already be in the tree or in a commit. Don't rebuild that work: run step 4 on what is there and build only what is missing. When it passes and is already committed, mark the step as step 8 says.
+- **A plan's open findings**, when the source is a plan with numbered steps and the context asks for its open findings and names no slice or step: read `references/findings-pass.md` and follow it from here to the report. A context that also names a slice or steps builds those alone: list that with the cautious readings.
+- **Any other plan with numbered steps**: each step not marked `Done:` is a unit, in the plan's order, as written. Entries under its `## Open findings` are not units here. When the plan has slices and the context names none, build the first slice with an unfinished step and stop there. A slice's steps are the ones under its heading, or the ones tagged with its number. A step is marked only once its work is committed (step 8), so an unmarked step's work may already be in the tree or in a commit. Don't rebuild that work: run step 4 on what is there and build only what is missing. When it passes and is already committed, mark the step as step 8 says.
 - **Anything else**: read the code the work lands in, then list the units in a message before building: numbered, in build order, each with what it does, the files it touches, and the check that shows it done. Each unit builds only on code that exists or an earlier unit makes. Write no plan file.
 
 **Group the units.** A group is a run of consecutive units that one worker builds. Take the units in order: a unit joins the current group when most of the files it names are files the group's units already name, and otherwise starts the next group. A unit is a group of its own when it is large (it adds a new component, or names a long list of files), or when you will build it yourself as step 3 says. A group holds at most 4 units.
@@ -305,6 +326,7 @@ Commit: <short sha> <title> | not committed: <--no-commit | the review was skipp
 
 <when the review was skipped: To review it: `/swe:code-review[ --uncommitted][ --spec <path>][ --slice <n>]`>
 <when slices remain: To build the next slice: `/swe:implement <path> slice <n>`>
+<when no slice remains and the plan's `## Open findings` holds entries: To settle the plan's open findings: `/swe:implement <path> findings`>
 ````
 
 - End each line that another line follows directly with two spaces, markdown's hard line break, apart from table rows and list bullets: without it, a host that renders markdown joins those lines into one paragraph.
@@ -323,7 +345,7 @@ This step applies only when the source is a plan with numbered steps.
 - every noted entry the review reported under `## Correctness` or `## Spec`; a noted entry reported only under `## Standards` stays in the report alone;
 - every defect a worker listed under Noticed that this run left as it is.
 
-A line is `- <YYYY-MM-DD>, <the commit's short sha | uncommitted>: ` followed by the entry as the report's list gives it, and for a worker's item by `<the defect> (<file:line>). Noticed while building.` Leave out an entry the section already holds, and change nothing else there.
+A line is `- <YYYY-MM-DD>, <the commit's short sha | uncommitted>: [<kind>] ` followed by the entry as the report's list gives it, its `Recommend:` sentence included, and for a worker's item by `<the defect> (<file:line>). Noticed while building. Recommend: <your recommendation>`, worded as `references/review-loop.md` says under *Record for the report*. The kind is `decide` when the fix needs the user's choice, as every deferred entry's does; otherwise `fix` when you recommend a change, and `leave` when you recommend none. Leave out an entry the section already holds, and change nothing else there.
 
 **Marks.** When step 6 committed, mark the plan before the report. When it didn't, marking outlasts the report: the commit is then the user's, made by them or by a skill they invoke later in this conversation, and you still don't make it.
 

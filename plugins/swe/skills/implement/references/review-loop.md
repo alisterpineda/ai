@@ -55,6 +55,8 @@ When this review led to no fix that is still in the tree, the loop ends. Otherwi
 
 Keep, for the steps that follow in your skill: how many reviews reported, how many findings each one confirmed, and how the loop ended, and each ledger entry with its state, the files a fix changed, and the reason it was deferred, noted, or left unfixed.
 
+Give each entry that was deferred, noted, or left unfixed a **recommendation**: what you would do about it and why, in one sentence. For an entry that waits on a choice, it names the option you would take. Recommend leaving the code as it is when the defect needs conditions this project doesn't have, or when the fix costs more than the defect does, and then say what would make it worth fixing.
+
 The loop ended, by the first of these that fits:
 
 - **review <n> did not report: <why>**: a review after the first came back without a report.
@@ -75,13 +77,13 @@ Fixed:
 - <title> (<files the fix changed>): <what changed>
 
 Deferred:
-- <title> (<file:line>): <the defect>. <the choice it waits on | It was in the tree before this run.>
+- <title> (<file:line>): <the defect>. <the choice it waits on | It was in the tree before this run.> Recommend: <the recommendation>
 
 Noted:
-- <title> (<file:line>): <the defect>. <Minor, found by review <n>. | The fix didn't hold. | The fix may not have held: review <n> found it again, unverified.>
+- <title> (<file:line>): <the defect>. <Minor, found by review <n>. | The fix didn't hold. | The fix may not have held: review <n> found it again, unverified.> Recommend: <the recommendation>
 
 Unfixed:
-- <title> (<file:line>): <the defect>. <The fix didn't hold. | Its fix failed the checks and was undone. | Found by the last review.>
+- <title> (<file:line>): <the defect>. <The fix didn't hold. | Its fix failed the checks and was undone. | Found by the last review.> Recommend: <the recommendation>
 ````
 
 - End the `Review:` and `Review model:` lines with two spaces, markdown's hard line break: without it, a host that renders markdown joins the three lines into one paragraph.

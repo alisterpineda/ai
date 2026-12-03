@@ -57,7 +57,7 @@ The spec is optional: **plan** can work straight from what the interview agreed.
 |---|---|
 | `/swe:spec` | Writes the spec from the conversation. |
 | `/swe:plan` | Turns a spec, ticket, or conversation into a reviewed, step-by-step plan. |
-| `/swe:implement` | Builds a plan or spec, reviews the result, and commits it. |
+| `/swe:implement` | Builds a plan or spec, reviews the result, and commits it. It records what the review left open in the plan, each with a recommendation, and `/swe:implement <plan> findings` settles them. |
 | `/swe:review-fix` | Runs the same review-and-fix loop on work built another way, such as a prototype. |
 | `/swe:diagnose` | Finds a bug's root cause and offers a hand-off to `plan`. |
 | `/swe:code-review` | Reviews a diff, branch, or commit and reports verified findings. |
