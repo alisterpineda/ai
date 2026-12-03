@@ -109,7 +109,7 @@ On an update, edit the file in place and keep its structure:
 
 ## 5. Report
 
-Your final message is this template, sent as plain markdown with no code fence around it. Keep its first two lines and the plan line as worded, filling in the values; word the rest yourself.
+Your final message is this template, sent as plain markdown with no code fence around it. Keep its first two lines and the `To plan it:` block as worded, filling in the values; word the rest yourself.
 
 ````
 Spec: <path>
@@ -118,12 +118,15 @@ Spec: <path>
 <the work the spec implies outside itself, in a sentence or two, when there is any>
 <when Decisions came out empty: one line suggesting `core:ideate` to work through the design first>
 
-To plan it: `/swe:plan <path>`
+To plan it:
+```
+/swe:plan <path>
+```
 ````
 
 - End the `Spec:` line with two spaces, markdown's hard line break: without it, a host that renders markdown joins the first two lines into one.
 - `<path>` is the spec's path relative to the current directory, or the absolute path when the spec sits outside it.
-- The plan line is the last line: nothing follows it.
+- The report ends on the `To plan it:` block: the label on a line of its own, then the command alone in a fenced block with no language, so the user copies it whole. Nothing follows the closing fence.
 
 Done when the file exists, every in-scope decision from the conversation appears in it, and every gap is answered or an open question.
 

@@ -86,7 +86,7 @@ argument-hint: "[--worker-model <name>] [--worker-effort <level>] [--review-mode
 #   entry and one for all `leave` entries, and builds `fix` entries unasked.
 #   Its review gets no --spec: the plan's criteria would read as unmet against
 #   a diff this small, and an answer may overturn a plan decision on purpose.
-# - The `To settle` line appears only when no slice remains: a later slice can
+# - The `To settle` block appears only when no slice remains: a later slice can
 #   still remove a finding's site, and the findings were only ever raised at
 #   a plan's end. Known limit: after a slice left uncommitted, the pass builds
 #   and reviews but can't commit, since its files held changes at the start.
@@ -294,7 +294,7 @@ When the source is a plan with numbered steps, update it as step 8 says before t
 
 ## 7. Report
 
-Your final message is this template, sent as plain markdown with no code fence around it. Keep its first two lines, the `Review:`, `Open findings:` and `Commit:` lines, and the command lines as worded, filling in the values; word the rest yourself.
+Your final message is this template, sent as plain markdown with no code fence around it. Keep its first two lines, the `Review:`, `Open findings:` and `Commit:` lines, and the command blocks as worded, filling in the values; word the rest yourself.
 
 ````
 Built: <n> of <n> units from <source path, ticket refs, or the conversation>[, slice <n>]
@@ -324,16 +324,41 @@ Commit: <short sha> <title> | not committed: <--no-commit | the review was skipp
 <when it did not commit: Everything is uncommitted and unstaged[, apart from <the renames the run made with `git mv`>][ and what was staged before the run].>
 <when it did not commit and the source is a plan with steps: The plan's steps are still unmarked. Commit this work in this conversation and I'll mark the ones that passed `Done:` with the commit.>
 
-<when the review was skipped: To review it: `/swe:code-review[ --uncommitted][ --spec <path>][ --slice <n>]`>
-<when slices remain: To build the next slice: `/swe:implement <path> slice <n>`>
-<when no slice remains and the plan's `## Open findings` holds entries: To settle the plan's open findings: `/swe:implement <path> findings`>
+<the command blocks that apply, below>
 ````
 
-- End each line that another line follows directly with two spaces, markdown's hard line break, apart from table rows and list bullets: without it, a host that renders markdown joins those lines into one paragraph.
+- End each line that another line follows directly with two spaces, markdown's hard line break, apart from table rows, list bullets, and the lines of a command block: without it, a host that renders markdown joins those lines into one paragraph.
 - Each list is its label and then one bullet per entry, with a blank line before the label and after the last bullet: without it, a markdown host reads the next line as part of the bullet above. Leave out a list, label included, when it has no entries.
-- The command lines are the last lines: nothing follows them.
+- The command blocks are the last thing in the report: nothing follows the last closing fence.
 
-In the `To review it:` line, ` --uncommitted` appears when the index holds staged changes, ` --spec <path>` appears when the source is a file, and ` --slice <n>` when the run built one slice of a plan.
+A command block is its label on a line of its own, then the command alone in a fenced block with no language, so the user copies it whole. Each command gets its own block, in this order, with a blank line between blocks:
+
+- When the review was skipped:
+
+  ````
+  To review it:
+  ```
+  /swe:code-review[ --uncommitted][ --spec <path>][ --slice <n>]
+  ```
+  ````
+- When slices remain:
+
+  ````
+  To build the next slice:
+  ```
+  /swe:implement <path> slice <n>
+  ```
+  ````
+- When no slice remains and the plan's `## Open findings` holds entries:
+
+  ````
+  To settle the plan's open findings:
+  ```
+  /swe:implement <path> findings
+  ```
+  ````
+
+In the `To review it:` command, ` --uncommitted` appears when the index holds staged changes, ` --spec <path>` appears when the source is a file, and ` --slice <n>` when the run built one slice of a plan.
 
 ## 8. Update the plan
 

@@ -52,4 +52,4 @@ The template stays, with these changes:
   - <the stale entry's title> (<file:line>): <what the code shows>
   ```
 - Before the `Commit:` line, add `Settled: <n> removed from the open findings in <plan path>, <n> left`, with the `Open findings:` line after it when this run recorded entries of its own.
-- Leave out the lines about steps marked or unmarked, and the `To build the next slice:` and `To settle` lines. When the work is uncommitted, say in their place: `Commit this work in this conversation and I'll remove the entries it settles.`
+- Leave out the lines about steps marked or unmarked, and the `To build the next slice:` and `To settle` blocks. When the work is uncommitted, say in their place: `Commit this work in this conversation and I'll remove the entries it settles.`

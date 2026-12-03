@@ -22,9 +22,9 @@ argument-hint: "[--review-model <name>] [--review-effort <level>] [target …] [
 #   check script fails when they differ, so edit all three together.
 # - Specs of any shape are planned: derived criteria always go to the user in
 #   step 4, because every step, the review, and /swe:code-review key off them.
-# - The report's first three lines and build line are fixed so the user
+# - The report's first three lines and build block are fixed so the user
 #   always finds the path, counts, review outcome, and the next command in
-#   one place. The build line is for the user to type: /swe:implement is
+#   one place. The build command is for the user to type: /swe:implement is
 #   user-invoked only. It reviews what it builds, so the report names no
 #   separate review command.
 # - Research and the ticket fetch run in subagents to keep what they read
@@ -216,7 +216,7 @@ Review again when this review fixed anything. Stop when a review fixes nothing, 
 
 ## 7. Report
 
-Your final message is this template, sent as plain markdown with no code fence around it. Keep the wording of its first three lines, the `Review model:` and `Findings per review:` lines, the `Cautious readings:` and `Unfixed:` lines, and the build line, filling in the values; word the rest yourself.
+Your final message is this template, sent as plain markdown with no code fence around it. Keep the wording of its first three lines, the `Review model:` and `Findings per review:` lines, the `Cautious readings:` and `Unfixed:` lines, and the `To build it:` block, filling in the values; word the rest yourself.
 
 ````
 Plan: <path>
@@ -233,11 +233,14 @@ Cautious readings:
 Unfixed:
 - <each unfixed finding, with what it found and where>
 
-To build it: `/swe:implement <path>[ slice 1]`
+To build it:
+```
+/swe:implement <path>[ slice 1]
+```
 ````
 
 - End each line from `Plan:` through `Findings per review:` with two spaces, markdown's hard line break: without it, a host that renders markdown joins those lines into one paragraph.
 - The loop ended `clean` when the last review led to no fix, and `stopped at the limit` when review 5 still led to one.
 - `<path>` is the plan's path relative to the current directory, or the absolute path when the plan sits outside it.
 - List every cautious reading, in the plan's order and without bold labels. Leave out `Cautious readings:` or `Unfixed:`, with its bullets, when there are none.
-- The build line is the last line: nothing follows it. Its command ends with ` slice 1` only when the plan has slices.
+- The report ends on the `To build it:` block: the label on a line of its own, then the command alone in a fenced block with no language, so the user copies it whole. Nothing follows the closing fence. The command ends with ` slice 1` only when the plan has slices.

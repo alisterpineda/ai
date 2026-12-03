@@ -1,5 +1,5 @@
 ---
 type: regex
-pattern: '^To review it: `/swe:code-review --spec \S*text-stats-plan\.md --slice 2`'
+pattern: '^To review it:[ \t]*\n```[ \t]*\n/swe:code-review --spec \S*text-stats-plan\.md --slice 2[ \t]*\n```'
 flags: m
 ---
