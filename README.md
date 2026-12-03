@@ -10,15 +10,14 @@ The skills are packaged as plugins for [Claude Code](https://code.claude.com/doc
 
 ```mermaid
 flowchart LR
-    idea([Idea]) --> ideate[ideate<br/>interview]
-    bug([Bug]) --> diagnose[diagnose<br/>root cause]
-    ideate --> spec[spec<br/>what and why]
-    spec --> plan[plan<br/>how, reviewed]
+    idea([Idea]) --> ideate["<b>ideate</b><br/>interview"]
+    bug([Bug]) --> diagnose["<b>diagnose</b><br/>root cause"]
+    ideate --> spec["<b>spec</b><br/>what and why"]
+    spec --> plan["<b>plan</b><br/>steps, reviewed"]
+    ideate -. skip the spec .-> plan
     diagnose --> plan
-    plan --> implement[implement<br/>build]
-    implement --> review{code-review}
-    review -- findings --> implement
-    review -- clean --> commit[commit] --> pr[pr-writeup]
+    plan --> implement["<b>implement</b><br/>build, review, fix"]
+    implement --> commit([Commit])
 ```
 
 | Stage | What happens |
@@ -30,7 +29,7 @@ flowchart LR
 | **code-review** | Separate reviewers look for bugs, broken repo rules, and unmet criteria. A verifier then tries to disprove each finding, so the report holds only what survived. |
 | **pr-writeup** | It writes the pull-request title and description from the finished change. |
 
-Bugs enter through **diagnose**, which investigates down to the root cause and fixes nothing. Its agreed fix goes to **plan** like any other work.
+The spec is optional: **plan** can work straight from what the interview agreed. Bugs enter through **diagnose**, which investigates down to the root cause and fixes nothing. Its agreed fix goes to **plan** like any other work.
 
 ## How I designed it
 
