@@ -338,7 +338,7 @@ A command block is its label on a line of its own, then the command alone in a f
   ````
   To review it:
   ```
-  /swe:code-review[ --uncommitted][ --spec <path>][ --slice <n>]
+  /swe:code-review[ --uncommitted][ --spec <absolute path>][ --slice <n>]
   ```
   ````
 - When slices remain:
@@ -346,7 +346,7 @@ A command block is its label on a line of its own, then the command alone in a f
   ````
   To build the next slice:
   ```
-  /swe:implement <path> slice <n>
+  /swe:implement <absolute path> slice <n>
   ```
   ````
 - When no slice remains and the plan's `## Open findings` holds entries:
@@ -354,11 +354,11 @@ A command block is its label on a line of its own, then the command alone in a f
   ````
   To settle the plan's open findings:
   ```
-  /swe:implement <path> findings
+  /swe:implement <absolute path> findings
   ```
   ````
 
-In the `To review it:` command, ` --uncommitted` appears when the index holds staged changes, ` --spec <path>` appears when the source is a file, and ` --slice <n>` when the run built one slice of a plan.
+In the `To review it:` command, ` --uncommitted` appears when the index holds staged changes, ` --spec <absolute path>` appears when the source is a file, and ` --slice <n>` when the run built one slice of a plan. `<absolute path>` in a command is the source file's absolute path, however the arguments named it, so the command works when pasted in another directory or worktree.
 
 ## 8. Update the plan
 

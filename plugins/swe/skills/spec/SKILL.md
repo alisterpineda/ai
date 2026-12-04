@@ -120,12 +120,12 @@ Spec: <path>
 
 To plan it:
 ```
-/swe:plan <path>
+/swe:plan <absolute path>
 ```
 ````
 
 - End the `Spec:` line with two spaces, markdown's hard line break: without it, a host that renders markdown joins the first two lines into one.
-- `<path>` is the spec's path relative to the current directory, or the absolute path when the spec sits outside it.
+- `<path>` is the spec's path relative to the current directory, or the absolute path when the spec sits outside it. `<absolute path>` is always the spec's absolute path, so the command works when pasted in another directory or worktree.
 - The report ends on the `To plan it:` block: the label on a line of its own, then the command alone in a fenced block with no language, so the user copies it whole. Nothing follows the closing fence.
 
 Done when the file exists, every in-scope decision from the conversation appears in it, and every gap is answered or an open question.

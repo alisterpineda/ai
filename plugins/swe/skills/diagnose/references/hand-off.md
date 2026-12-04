@@ -51,7 +51,7 @@ A cause that breaks no spec target, or whose spec has no list of criteria or req
 ````
 To plan the fix:
 ```
-/swe:plan <spec path> criteria <the new numbers, or the new items' first words>
+/swe:plan <the spec's absolute path> criteria <the new numbers, or the new items' first words>
 ```
 ````
 

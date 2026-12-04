@@ -235,12 +235,12 @@ Unfixed:
 
 To build it:
 ```
-/swe:implement <path>[ slice 1]
+/swe:implement <absolute path>[ slice 1]
 ```
 ````
 
 - End each line from `Plan:` through `Findings per review:` with two spaces, markdown's hard line break: without it, a host that renders markdown joins those lines into one paragraph.
 - The loop ended `clean` when the last review led to no fix, and `stopped at the limit` when review 5 still led to one.
-- `<path>` is the plan's path relative to the current directory, or the absolute path when the plan sits outside it.
+- `<path>` is the plan's path relative to the current directory, or the absolute path when the plan sits outside it. `<absolute path>` is always the plan's absolute path, so the command works when pasted in another directory or worktree.
 - List every cautious reading, in the plan's order and without bold labels. Leave out `Cautious readings:` or `Unfixed:`, with its bullets, when there are none.
 - The report ends on the `To build it:` block: the label on a line of its own, then the command alone in a fenced block with no language, so the user copies it whole. Nothing follows the closing fence. The command ends with ` slice 1` only when the plan has slices.
