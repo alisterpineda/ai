@@ -1,6 +1,6 @@
 ---
 name: commit-message
-description: "Commit changes: stage the task's files by name, write the message, and run the commit. Use whenever the user asks to commit changes, make a commit, or write a commit message, even if they don't mention staging or formatting. Where the repo or the user has a commit skill or procedure of their own, that one sets the message and the commit command, and this one keeps the staging to the task's files."
+description: "Commit changes: stage the task's files by name, write the message, and run the commit. Use whenever the user asks to commit changes, make a commit, or write a commit message, however briefly ('commit', 'commit this', 'looks good, commit'), even if they don't mention staging or formatting. Where the repo or the user has a commit skill or procedure of their own, that one sets the message and the commit command, and this one keeps the staging to the task's files."
 
 # Maintainer notes (hosts that strip frontmatter never show these to the model):
 # - Staging is by name and limited to the task's files because the working tree
@@ -23,6 +23,13 @@ description: "Commit changes: stage the task's files by name, write the message,
 #   is not the test: a committed file has to say what the label means.
 # - "No emoji" in the title and body was cut as default behavior: Opus doesn't
 #   add emoji to commit messages unprompted. Restore it if runs start to.
+# - From kapwa sessions: two commits lost the blank line after the title, so
+#   git took the whole message as the subject (the run used `-F -` on macOS);
+#   a bare "commit this" put two concerns in one commit; one run edited the
+#   README mid-commit and then asked whether to include it; one ran
+#   `git add` on a `git mv` source path and failed. Each rule in step 1 and
+#   step 3 that names these came from them. The short trigger phrases in the
+#   description are there because one-word asks skipped the skill.
 # - The skill yields to a repo's or user's own commit skill or procedure so the
 #   plugin can be installed where a team already has one. The yield is partial:
 #   the kept rules are the ones whose failure lands an unwanted change or a
@@ -60,12 +67,12 @@ The task's changes are the first of these that applies:
 
 When the scope is what is already staged, commit the index as it is: run `git diff --cached` to read it, stage and unstage nothing, and go to step 2. Otherwise:
 
-- Stage files by name with `git add <path>`. Never `git add .`, `git add -A`, or `git add --all`.
+- Stage files by name with `git add <path>`. Never `git add .`, `git add -A`, or `git add --all`. A rename made with `git mv` is already staged: `git add` its new path only when it was edited since, and never its old path.
 - Stage only the task's files, even when `git status` shows others as modified or untracked: those belong to the user's other work.
 - Run `git diff <file>` for each file before staging it. When a file mixes the task's changes with unrelated edits, leave it unstaged, tell the user what you found, and let them decide.
 - If files outside the task are already staged when you start, leave them staged, tell the user, and ask before committing: they may be leftovers the user staged for another purpose.
 - Leave secrets and credentials unstaged, even in files you created (a `.env` written for a test run, a token in a fixture, a private key, a cloud config with an embedded credential), and tell the user.
-- When the task's changes serve two or more independent concerns (the feature the user asked for plus an unrelated bug you fixed along the way), stop before staging: tell the user, propose one commit per concern with the files each would contain, and wait for their answer.
+- When the task's changes serve two or more independent concerns (the feature the user asked for plus an unrelated bug you fixed along the way), stop before staging: tell the user, propose one commit per concern with the files each would contain, and wait for their answer. A request to commit, however worded, doesn't settle the split.
 - When unsure whether a file belongs, ask instead of staging it.
 
 Staging is done when `git diff --cached` shows exactly the task's changes for one concern.
@@ -173,4 +180,5 @@ Fix typo in onboarding email subject line
   ```
 - Add `--amend` only when the user asks for it. Never pass `--no-verify` or `-a`/`--all`.
 - If a pre-commit hook fails, fix the problem, re-stage the affected files by name, and make a fresh commit.
-- Run `git log -1 --stat` and `git status`. The commit is done when it contains exactly the intended files and nothing is left half-staged.
+- Run `git log -1 --stat`, `git log -1 --format=%s`, and `git status`. The commit is done when it contains exactly the intended files, the subject line holds the title alone, and nothing is left half-staged. A subject that runs into the body lost the blank line after the title: tell the user and offer to amend.
+- Make no edits while committing. A stale doc or other follow-up you notice goes in your reply after the commit.
