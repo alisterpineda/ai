@@ -1,4 +1,4 @@
 ---
 type: regex
-pattern: '/swe:review-fix takes four flags: --spec <path>, --slice <n>, --review-model <name>, and --review-effort <level>\.'
+pattern: '/swe:review-fix takes five flags: --spec <path>, --slice <n>, --review-model <name>, --review-effort <level>, and --commit\.'
 ---

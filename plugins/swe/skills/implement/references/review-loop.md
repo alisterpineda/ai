@@ -32,7 +32,7 @@ A finding is **serious** when the review rates it `MAJOR` or `CRITICAL`, or give
 
 Take each confirmed finding in the report's order and do the first of these that applies:
 
-1. **The same finding as one you deferred or left unfixed**: its entry stays as it is.
+1. **The same finding as one you deferred or left unfixed, or one the user chose to leave**: its entry stays as it is.
 2. **The same finding as one you fixed**: the fix didn't hold. Leave the code as it is, and mark the entry unfixed when the finding is serious, noted when it is minor.
 3. **This is the last review the limit allows, and the finding is serious**: mark it unfixed, as found by the last review. A fix made now would reach the tree unreviewed.
 4. **Its site is in a file from the starting changes that is outside the work**: defer it as in the tree before this run. A file of the work is yours to fix as a whole, the lines that were there at the start included: a finding anywhere in it goes on to the next rule.
@@ -49,7 +49,20 @@ Take each confirmed finding in the report's order and do the first of these that
 
 A review from the second on also lists minor findings under `## Dropped unverified`, which no verifier checked. They are not confirmed findings and go through none of the rules above. Use the list for one thing: when an entry is the same finding as one you fixed, mark that ledger entry noted, as a fix that may not have held. It leads to no fix.
 
-When this review led to no fix that is still in the tree, the loop ends. Otherwise run the project's checks, then the next review. A failure your fixes caused is yours to fix; when a fix still fails the checks after three attempts, undo that fix and mark its finding unfixed.
+When this review led to no fix that is still in the tree, go to *Ask before the loop ends*. Otherwise run the project's checks, then the next review. A failure your fixes caused is yours to fix; when a fix still fails the checks after three attempts, undo that fix and mark its finding unfixed.
+
+## Ask before the loop ends
+
+The loop is about to end. Ask the user about each deferred entry that is serious, that rule 6 deferred, and that the user hasn't answered yet in this run. With none, the loop ends.
+
+Read `references/question-format.md` and write one question per such entry, all in one message, then wait. A question gives the defect and its site, then the ways to fix it as options, with leaving the code as it is always one of them. The recommended option is the entry's recommendation. When the finding shows that something you told the user earlier was wrong, such as what an option they chose would do, say so in the question and give the corrected options.
+
+Then act on each answer:
+
+- **Leave it**: mark the entry as left by the user. It stays in the report's `Deferred:` list, with the user's choice as its reason.
+- **A fix**: make it as rule 7 says, with the answer settling the choice, and mark the entry fixed. When the limit allows no further review, leave the code as it is instead and mark the entry unfixed, with the answer as its recommendation.
+
+When a fix from an answer is still in the tree, run the project's checks, then the next review. Otherwise the loop ends.
 
 ## Record for the report
 
@@ -77,7 +90,7 @@ Fixed:
 - <title> (<files the fix changed>): <what changed>
 
 Deferred:
-- <title> (<file:line>): <the defect>. <the choice it waits on | It was in the tree before this run.> Recommend: <the recommendation>
+- <title> (<file:line>): <the defect>. <the choice it waits on | It was in the tree before this run. | You chose to leave it.> Recommend: <the recommendation>
 
 Noted:
 - <title> (<file:line>): <the defect>. <Minor, found by review <n>. | The fix didn't hold. | The fix may not have held: review <n> found it again, unverified.> Recommend: <the recommendation>
