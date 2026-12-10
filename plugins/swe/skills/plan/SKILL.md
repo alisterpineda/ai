@@ -72,8 +72,15 @@ argument-hint: "[--review-model <name>] [--review-effort <level>] [target …] [
 #   varied in each: first lines ran to 2,000 characters with `Criteria:` and
 #   the done mark at the end, two plans hard-wrapped and split code spans
 #   across lines, and 2 reports came fenced with 18 plain.
-# - references/question-format.md has identical copies in spec and implement;
-#   the repo's check script fails when they differ, so edit all three together.
+# - A context that hands the choices over settles them unasked. Three runs
+#   given "go with your recommendations" or similar asked anyway, and the
+#   user answered "go with your recommendations" again each time; one run
+#   asked nothing. `Decided for you:` in the report is the user's chance to
+#   overrule before building. An approval of the conversation's proposals is
+#   not a hand-over: research raises choices the user hasn't seen.
+# - references/question-format.md has identical copies in spec, implement,
+#   and review-fix; the repo's check script fails when they differ, so edit
+#   all four together.
 #   core:ideate holds the same block inline in its SKILL.md: change both
 #   together. The questions eval pins the block's fixed marks.
 ---
@@ -101,7 +108,7 @@ The arguments are flags, then targets, then context, read by judgment:
 - **`--review-effort <level>`** sets the **review effort**, the effort those reviews run at: `low`, `medium`, `high`, `xhigh`, or `max`.
 - Any other word starting with `--`, one of these flags with no value, or `--review-effort` with another level, stops the run before anything is read or written. The final message then starts with this line: `/swe:plan takes two flags: --review-model <name> and --review-effort <level>.`
 - **Targets** come first: one path to an existing spec file (any document that states what to build, in any format), or one or more GitHub issue or Azure DevOps work-item URLs.
-- **Context** is the rest, from the first word that isn't a target. It narrows what gets planned ("criteria 7 to 9", "only the CLI part"). A file named inside a sentence is context.
+- **Context** is the rest, from the first word that isn't a target. It narrows what gets planned ("criteria 7 to 9", "only the CLI part"), or hands the plan's choices to you ("go with your recommendations", "use your judgment"), which step 4 then settles. A file named inside a sentence is context.
 - With no target, the source is the **conversation**: its latest Shared understanding or Agreed fix block, or else what it agreed on. If it agreed on nothing, stop and ask what to plan.
 
 One run plans one source. Stop with a message saying so when given a spec file together with tickets, or two spec files. Also stop when a leading word looks like a path or URL but names no existing file, GitHub issue, or Azure DevOps work item: name it, and say which targets plan takes.
@@ -149,6 +156,8 @@ Collect what only the user can settle:
 - each held-back requirement, as one question: its body quotes the requirement with its author and ticket, and its options are to plan it or leave it out;
 - scope questions, such as whether a ticket's child items are in;
 - derived criteria from step 2, as one question: its body lists them, numbered, each with its quoted source line, and its options are to accept them as listed or to correct them.
+
+When the context hands the choices to you, ask neither the choices nor the scope questions: settle each on the option you would recommend, and record it under Decisions, ending ` (decided for you)`. Held-back requirements and derived criteria are still asked. Approval of what the conversation proposed ("looks good", "I like them all") hands over nothing beyond it.
 
 Mention a ticket the tracker reports closed. Read `references/question-format.md` and write every question as it says. Send them in one message, leaving out a question that another question's answer could change or void: ask that one in a follow-up message once the answer is in. A held-back requirement is never left out: it goes in the first message, whatever else is asked. Wait after each message. With nothing to ask and no derived criteria, send nothing and go on.
 
@@ -217,13 +226,13 @@ Review the plan up to 5 times. Each review starts a fresh subagent in the foregr
 
 Without a subagent tool, or when one fails, run the charter yourself as a separate pass: re-read the plan, the source, and the code from scratch, leaning toward finding problems, since you wrote the plan. Say in the report that the review ran inline.
 
-Check each finding against the code and the plan. Fix the plan for each that holds; record each that doesn't, with the reason. A finding whose fix needs a choice that changes behavior a user could observe goes to the user as in step 4, one batch per review, and you apply the answers.
+Check each finding against the code and the plan. Fix the plan for each that holds; record each that doesn't, with the reason. A finding whose fix needs a choice that changes behavior a user could observe goes to the user as in step 4, one batch per review, and you apply the answers. When the context handed the choices to you, settle it as step 4 says instead.
 
 Review again when this review fixed anything. Stop when a review fixes nothing, or after review 5. The last review's findings are fixed like any other's; a finding still unresolved then is unfixed.
 
 ## 7. Report
 
-Your final message is this template, sent as plain markdown with no code fence around it. Keep the wording of its first three lines, the `Review model:` and `Findings per review:` lines, the `Cautious readings:` and `Unfixed:` lines, and the `To build it:` block, filling in the values; word the rest yourself.
+Your final message is this template, sent as plain markdown with no code fence around it. Keep the wording of its first three lines, the `Review model:` and `Findings per review:` lines, the `Cautious readings:`, `Decided for you:` and `Unfixed:` lines, and the `To build it:` block, filling in the values; word the rest yourself.
 
 ````
 Plan: <path>
@@ -237,6 +246,9 @@ Findings per review: <the number each review reported, in order, comma-separated
 Cautious readings:
 - <each cautious reading, one bullet each>
 
+Decided for you:
+- <each decision ending `(decided for you)`: the choice and the option taken>
+
 Unfixed:
 - <each unfixed finding, with what it found and where>
 
@@ -249,5 +261,5 @@ To build it:
 - End each line from `Plan:` through `Findings per review:` with two spaces, markdown's hard line break: without it, a host that renders markdown joins those lines into one paragraph.
 - The loop ended `clean` when the last review led to no fix, and `stopped at the limit` when review 5 still led to one.
 - `<path>` is the plan's path relative to the current directory, or the absolute path when the plan sits outside it. `<absolute path>` is always the plan's absolute path, so the command works when pasted in another directory or worktree.
-- List every cautious reading, in the plan's order and without bold labels. Leave out `Cautious readings:` or `Unfixed:`, with its bullets, when there are none.
+- List every cautious reading, in the plan's order and without bold labels. Leave out `Cautious readings:`, `Decided for you:`, or `Unfixed:`, with its bullets, when there are none.
 - The report ends on the `To build it:` block: the label on a line of its own, then the command alone in a fenced block with no language, so the user copies it whole. Nothing follows the closing fence. The command ends with ` slice 1` only when the plan has slices.

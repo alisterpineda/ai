@@ -2,7 +2,7 @@
 name: ideate
 description: Interview the user in rounds until you share an understanding of a plan, design, or decision, in any domain. Use when the user explicitly asks to be grilled, interviewed, stress-tested, or to have holes poked in a plan, design, or decision, or to work through one together before acting. Not for interviews that produce content, such as a Q&A write-up, a mock job interview, or a quiz. A single question with a clear answer gets a direct answer instead.
 # Maintainer notes (frontmatter never reaches the model):
-# - swe's spec, plan and implement hold this question block in their references/question-format.md: change both together. The trigger-grill-me-terse eval pins its fixed marks here, as spec/gaps-ask, plan/questions and implement/ask-open-choice do there.
+# - swe's spec, plan, implement and review-fix hold this question block, and the recommendation rule after it, in their references/question-format.md: change both together. The rule came from kapwa sessions where recommendations copied FamilySearch's shape and the Philippine sample data ("very Filipino centric which is NOT the point"), and others where the user asked to get ahead of a need: weighing against the goal covers both, where "recommend the smallest" would not. The trigger-grill-me-terse eval pins its fixed marks here, as spec/gaps-ask, plan/questions and implement/ask-open-choice do there.
 ---
 
 # Ideate
@@ -34,6 +34,8 @@ Every round obeys these rules:
 
 ➡️ **(a).** <why>
 ```
+
+- **The recommendation weighs each option against the user's stated goal**, not against a reference product's design or the locale and shape of the sample data; a recommendation that follows one of those says so. Between options that both meet the goal, recommend the one with less to build and maintain, and say in its why what the bigger one would buy.
 
 Open each round after the first with a one-line recap of what the last answers settled.
 

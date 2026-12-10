@@ -17,8 +17,9 @@ argument-hint: "[context]"
 # - Updating a spec in place is spec's own exception to path.md's "every run
 #   writes a new file", which stays right for plan and diagnose. Numbers hold
 #   across an update because plans cite criteria by number.
-# - references/question-format.md has identical copies in plan and implement;
-#   the repo's check script fails when they differ, so edit all three together.
+# - references/question-format.md has identical copies in plan, implement,
+#   and review-fix; the repo's check script fails when they differ, so edit
+#   all four together.
 #   core:ideate holds the same block inline in its SKILL.md: change both
 #   together. The gaps-ask eval pins the block's fixed marks.
 ---
