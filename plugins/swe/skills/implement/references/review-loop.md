@@ -26,7 +26,7 @@ Keep one entry per confirmed finding across the reviews: its title, its site, it
 
 A finding can hold more than one claim: the review merges claims at one site, so a scope-creep finding may also name a defect in the code it calls unrequested, and other sections then point to it with `See <ID>`. Give each claim its own entry and take each through the rules below on its own. The finding's suggested fix answers only one of them.
 
-A finding is **serious** when the review rates it `MAJOR` or `CRITICAL`, or gives its kind as an unmet criterion, and **minor** otherwise. A finding seen again is judged as the latest review rates it.
+A finding is **serious** when the review rates it `MAJOR` or `CRITICAL`, or when the first review gives its kind as an unmet criterion, and **minor** otherwise. From the second review on, an unmet criterion rated `MINOR` is minor. A finding seen again is judged as the latest review rates it.
 
 ## After each review
 

@@ -27,8 +27,12 @@ argument-hint: "[--worker-model <name>] [--worker-effort <level>] [--review-mode
 #   Every round stays a full, fresh review: a round narrowed to the fixes
 #   would be faster but would drop the second opinion on the original work.
 #   `Findings per review:` in the report shows whether loops converge.
-# - From the second review on, only MAJOR-and-above findings and unmet
-#   criteria are fixed; the rest are noted. Fixing every finding never
+# - From the second review on, only MAJOR-and-above findings are fixed; the
+#   rest are noted. An unmet criterion rated MINOR counted as serious until
+#   a review-fix run went 6 reviews (10, 1, 1, 1, 1, 0 findings) on minor
+#   unmet criteria: a button test, a float edge case at 2^50, a docs
+#   wording clash. Noted Spec entries still reach the plan's open findings,
+#   so a criterion left unmet stays on record. Fixing every finding never
 #   converged: over 20 reviews on real slices no loop ended clean, 85 of 90
 #   findings were MINOR, 52 were smells (each fresh reviewer picks a different
 #   handful), and about a third of later findings sat in code an earlier fix
@@ -123,6 +127,10 @@ argument-hint: "[--worker-model <name>] [--worker-effort <level>] [--review-mode
 #   the rule that a large unit stays alone. The report's Group column is
 #   there to tune both. The price: a red check points at a group's units,
 #   not at one.
+# - A unit joins a group on one shared file or directory. The rule used to
+#   ask for most of its files, which plan steps naming two or three files
+#   rarely met: slices of 7, 9, and 10 units ran 7, 9, and 10 workers, each
+#   followed by the project's full checks.
 # - Step 4 checks a group's scope and reads only the files no unit names and
 #   the code a later group builds on. It used to read every change. Over 39
 #   runs that read, with the diffs chained onto check commands, was about 37%
@@ -239,7 +247,7 @@ A unit is one piece of work small enough to build and check in one go.
 - **Any other plan with numbered steps**: each step not marked `Done:` is a unit, in the plan's order, as written. Entries under its `## Open findings` are not units here. When the plan has slices and the context names none, build the first slice with an unfinished step and stop there. A slice's steps are the ones under its heading, or the ones tagged with its number. A step is marked only once its work is committed (step 8), so an unmarked step's work may already be in the tree or in a commit. Don't rebuild that work: run step 4 on what is there and build only what is missing. When it passes and is already committed, mark the step as step 8 says.
 - **Anything else**: read the code the work lands in, then list the units in a message before building: numbered, in build order, each with what it does, the files it touches, and the check that shows it done. Each unit builds only on code that exists or an earlier unit makes. Write no plan file.
 
-**Group the units.** A group is a run of consecutive units that one worker builds. Take the units in order: a unit joins the current group when most of the files it names are files the group's units already name, and otherwise starts the next group. A unit is a group of its own when it is large (it adds a new component, or names a long list of files), or when you will build it yourself as step 3 says. A group holds at most 4 units.
+**Group the units.** A group is a run of consecutive units that one worker builds. Take the units in order: a unit joins the current group when it names a file the group's units already name, or a file in the same directory as one, and otherwise starts the next group. A unit is a group of its own when it is large (it adds a new component, or names a long list of files), or when you will build it yourself as step 3 says. A group holds at most 4 units.
 
 Find the project's checks (test, lint, typecheck) in the plan's `## Checks`, else in the repo's instructions, package scripts, Makefile, or CI config.
 
@@ -285,6 +293,8 @@ A check that fails in code no unit of this run touched is the project's: record 
 A check that needs access the user must grant (a simulator, a device, a sign-in, a permission prompt) is tried once. When the access is refused or its prompt goes unanswered, the check is not run: record it for the report with the access it needs, and judge its unit on its other checks. Step 8 records it as an open finding.
 
 When a worker returns `Status: blocked`, check the units it finished as above, and skip the checks and the re-brief for the unit it stopped at. A block the code settles (a renamed symbol, a moved file) is yours: build that unit yourself. A block on a choice that changes behavior a user could observe goes to the user as in step 2, and you build the unit from the answer. The group's units after the blocked one become a new group, built after it.
+
+When a worker reports a check `timed out`, run it yourself: when it passes, so does that check. When it hangs for you too, record it for the report as failing and go on.
 
 When a worker's unit fails, send the same worker what failed, once: the unit, and the command and its output, the file it names that the group left unchanged, or the criterion and the lines that miss it. Continue that worker where the host allows, else start a fresh one whose prompt holds the failed units only, as step 3 lists, plus the failure and what the group already built, by file and symbol. Check again. When a unit fails a second time, fix that unit yourself. When your own work fails, fix it. A unit you can't get to pass after three attempts of your own ends the run: go to step 7 and report it as the stop.
 

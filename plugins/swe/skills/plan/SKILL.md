@@ -59,6 +59,13 @@ argument-hint: "[--review-model <name>] [--review-effort <level>] [target …] [
 # - Step 5's rules on test data, shared test state, and the existing tests a
 #   step breaks come from those reviews: the three made up about a quarter of
 #   the findings after review 1.
+# - The reviewer doesn't check that a step lists every existing test it
+#   breaks, though step 5 still asks the plan to. On five large plans in one
+#   repo every loop ran all 5 reviews, and those were most of the later
+#   findings, while /swe:implement's checks catch a broken test anyway: the
+#   build fails and the worker fixes it. The review's budget goes to the
+#   defects that cause a wrong build. No severity exit came with it, for
+#   the reason the review limit's note gives.
 # - The layout fixes a step's first line, the Do sub-bullet, line wrapping,
 #   and when code is fenced, and the report fixes its fence, path, and
 #   cautious-readings list, because 23 plans and 20 reports in one repo

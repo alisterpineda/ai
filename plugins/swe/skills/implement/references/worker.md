@@ -21,6 +21,8 @@ When the prompt names a plan and steps, read those steps and the plan's Decision
 
 After the last unit, run the project's checks from the prompt, fix what your changes broke, and run them again.
 
+Give every check 10 minutes. One still running then is stopped and goes in your result as `timed out`, with its command: don't run it again or split it up.
+
 Any check, a unit's own or the project's, that still fails after three attempts, or that fails in code you didn't touch, goes in your result as it is. When it is a unit's own check, stop at that unit.
 
 ## Result
