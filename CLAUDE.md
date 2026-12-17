@@ -8,6 +8,8 @@ Personal plugin marketplace for AI coding-agent customizations (skills, hooks, a
 - `plugins/<plugin-name>/` — one directory per plugin.
 - `README.md` — install instructions per tool.
 - `scripts/check-manifests.py` — checks every plugin's Agent Plugins 1.0 conformance: the root manifest against the schema its `$schema` names (fetched at run time, so it needs network) and against the Claude manifest, the Copilot layout, and skill frontmatter limits. It also fails any `.claude-plugin/plugin.json` `dependencies` entry that names a plugin missing from this marketplace, and any `skills/*/references/<name>` file whose copies in a plugin's other skills differ. Its `CLAUDE_ONLY` set lists the plugins exempt from carrying a root manifest. Run with `uv run scripts/check-manifests.py`.
+- `scripts/check.py` — runs every deterministic check: each `*-test.sh`, `check-manifests.py`, `claude plugin validate` on the marketplace and each plugin, and the version-bump check (each plugin with a file changed since the base, committed or not, sits exactly one step over the base's version). The base is `origin/main` unless `--base <ref>` names another. Run with `uv run scripts/check.py`.
+- `.github/workflows/check.yml` — runs `check.py` on Linux and macOS for each push to `main` (against the commit before the push) and each pull request (against its target branch).
 
 ## Plugin skeleton
 
@@ -36,7 +38,7 @@ plugins/<plugin-name>/
 └── com.github.copilot/      # Copilot's agents/, commands/, hooks/hooks.json for plugins with a root plugin.json
 ```
 
-After adding a plugin, or after changing any manifest: register it in `.claude-plugin/marketplace.json`, then run `claude plugin validate ./plugins/<plugin-name>` and `uv run scripts/check-manifests.py`. Claude's validator ignores the root `plugin.json`, so only the check script catches drift between the two manifests.
+After adding a plugin, or after changing any manifest: register it in `.claude-plugin/marketplace.json`, then run `uv run scripts/check.py`, which runs `claude plugin validate` and `check-manifests.py` among its checks. Claude's validator ignores the root `plugin.json`, so only the check script catches drift between the two manifests.
 
 ## Conventions
 
@@ -63,7 +65,7 @@ After adding a plugin, or after changing any manifest: register it in `.claude-p
   - Plugins stay pre-1.0 but follow the same semantics (no "0.x means anything goes"); cut 1.0 when a plugin is stable enough that a rename would be annoying.
 - **Evals:** each skill's `claude plugin eval` suite lives in `plugins/<plugin>/evals/<skill-name>/`: one flat directory per case, grouped by tags and a name prefix (`trigger-*`, `args-*`) rather than subdirectories. The suite's README holds only what is specific to it: the tags and what each case checks, the run command with its tool grants, and the suite's own costs and caveats. Everything below applies to every suite.
   - **Case format.** Write a case as `prompt.md` (frontmatter plus the prompt as its body). Use `case.yaml` only when the case needs `context:` (`scaffold_script`, `history_file`), which `prompt.md` frontmatter rejects.
-  - **Scope.** Cases cost money and are noisy, so keep them for behavior that needs a model. Test anything deterministic (a script's argument parsing, error messages, git plumbing) with a plain test script next to the script it tests. Give each case a grader for each thing it exists to check, not copies of checks other cases already make.
+  - **Scope.** Cases cost money and are noisy, so keep them for behavior that needs a model. Test anything deterministic (a script's argument parsing, error messages, git plumbing) with a plain test script next to the script it tests, named `<script>-test.sh` and exiting 0 when every check passes, so `scripts/check.py` runs it. Give each case a grader for each thing it exists to check, not copies of checks other cases already make.
   - **Fixtures.** A `scaffold_script` runs from its own path in the case directory, with the run's empty workspace as its working directory. Cases that need the same repository share one fixture (a base script sourced with `source "$(dirname "$0")/../<base>.sh"`, or a call to the other case's `fixture.sh`) instead of copying it.
   - **Models.** Run with `--model opus --judge-model opus`; Opus is the model in use, and pinning it keeps results comparable. Swap in `--model fable` for an occasional check. A case that passes a model through a flag names `opus`. The default haiku judge fails reports that meet their rubric.
   - **Where to run.** Run from `plugins/`, pointing `--eval-dir` at the suite: the harness loads only plugins inside the directory it is pointed at, so a plugin that depends on another (swe needs `core`) fails when run from its own directory. Cases run once by default; pass `--runs 3` before trusting a change to a skill.
