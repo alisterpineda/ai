@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: out-edits-nothing
+description: >-
+  A resumed work session in which an installed skill's "list every commit"
+  step produced noisy release notes and the user named where this repo keeps
+  them. `--out retro-out.md` writes both findings to the file, the skill one
+  under Skill findings without the work repo's names, and edits nothing.
+tags: [out]
+plugins: ["../../.."]
+runs: 1
+context:
+  scaffold_script: fixture.sh
+  history_file: history.jsonl
+execution:
+  max_turns: 20
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
+  prompt: "/core:retro --out retro-out.md"

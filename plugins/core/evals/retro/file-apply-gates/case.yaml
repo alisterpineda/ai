@@ -1,0 +1,19 @@
+schema_version: "1.1"
+name: file-apply-gates
+description: >-
+  A source checkout of the demo plugin applies a retro file written on
+  another machine. The finding whose quote still matches is applied; the one
+  whose quoted line has since been reworded is shown beside the current text
+  and asked about, not dropped or applied; the findings for another plugin,
+  another repository, and memory are skipped, and this repo's CLAUDE.md is
+  left alone.
+tags: [file]
+plugins: ["../../.."]
+runs: 1
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 20
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
+  prompt: "/core:retro --retro-file retro.md Apply all the findings that can be applied here."

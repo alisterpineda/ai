@@ -45,7 +45,7 @@ The spec is optional: **plan** can work straight from what the interview agreed.
 | Plugin | What it holds |
 |---|---|
 | `swe` | The software-engineering workflow above. Needs `core`. |
-| `core` | General-purpose skills: the `ideate` interview, and `writing-for-ai`, my rules for writing agent instructions. |
+| `core` | General-purpose skills: the `ideate` interview; `writing-for-ai`, my rules for writing agent instructions; and `retro`, which turns what went wrong in a session into fixes to skills, repo instructions, or memory, or into a retro file to apply on another machine. |
 | `publishing` | `typst`, for writing documents in Typst and checking how they render. |
 | `cc` | Claude Code only: a status line showing the model, context usage, and rate limits. |
 | `copilot` | GitHub Copilot only: a hook that tells skills which model the session runs on. |
