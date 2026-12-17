@@ -20,7 +20,8 @@ run() {
   err=$(cat "$errf"); rm -f "$errf"
 }
 baks() { find "$1" -maxdepth 1 -name "$2.*.bak" | wc -l | tr -d ' '; }
-mode() { stat -f '%Lp' "$1" 2>/dev/null || stat -c '%a' "$1"; }
+# GNU stat first: its -f means filesystem status and takes '%Lp' as a file name.
+mode() { stat -c '%a' "$1" 2>/dev/null || stat -f '%Lp' "$1"; }
 
 work=$(mktemp -d "${TMPDIR:-/tmp}/install-test.XXXXXX")
 trap 'rm -rf "$work"' EXIT
