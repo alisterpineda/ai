@@ -1,14 +1,14 @@
 ---
 # ── Portable (agentskills.io spec) ──
 name: retro
-description: "Retro on the current conversation: find where a skill, the repo's instructions, or memory led the agent wrong or slowly, and turn each into a fix: an edit to a skill or its description, a new skill, a repo-instruction rule, a memory, or a check for the backlog. By default it applies the fixes whose targets are here, after you pick them. --out writes every finding to a retro file and edits nothing; --retro-file applies retro files written elsewhere, such as on another machine. Usage: /core:retro [--out [<path>.md]] [--retro-file <path> …] [context]. User-invoked only."
+description: "Retro on the current conversation, or with --since on past sessions of every agent host on this machine: find where a skill, the repo's instructions, or memory led the agent wrong or slowly, and turn each into a fix: an edit to a skill or its description, a new skill, a repo-instruction rule, a memory, or a check for the backlog. By default it applies the fixes whose targets are here, after you pick them. --out writes every finding to a retro file and edits nothing; --retro-file applies retro files written elsewhere, such as on another machine. Usage: /core:retro [--since <window>] [--out [<path>.md]] [--retro-file <path> …] [context]. User-invoked only."
 compatibility: "Hosts that ignore disable-model-invocation lose the user-only invocation guarantee; Codex reads agents/openai.yaml instead. Edits follow the skill core:writing-for-ai, called by name, where the host has it."
 
 # ── Non-spec extensions, honored by Claude Code and GitHub Copilot ──
 # Blocks auto-invocation; only /core:retro works. Runs inline, so it sees the
 # conversation it reviews.
 disable-model-invocation: true
-argument-hint: "[--out [<path>.md]] [--retro-file <path> …] [context]"
+argument-hint: "[--since <window>] [--out [<path>.md]] [--retro-file <path> …] [context]"
 
 # Maintainer notes (frontmatter never reaches the model):
 # - Built from aihero's /retro (trace every finding to a moment; mechanical
@@ -20,6 +20,8 @@ argument-hint: "[--out [<path>.md]] [--retro-file <path> …] [context]"
 #   file written on a machine with installed copies applies on the machine
 #   with the source.
 # - A quote mismatch is a hint, not a drop: installed copies lag the source.
+# - --since keeps all host knowledge in references/session-logs.md, as hints
+#   the run checks rather than trusts; SKILL.md stays host-neutral.
 # - The evals in ../../evals/retro pin the retro file's headings.
 ---
 
@@ -43,9 +45,10 @@ When the host leaves the line above unfilled, take the arguments from the user's
 - `--out` sets mode **out**. The word after it is the file's path when it ends in `.md`; otherwise the path is `retro-<YYYYMMDD-HHMM>.md` in the OS temp folder.
 - `--retro-file <path>` sets mode **file**. Repeat the flag once per file.
 - Neither sets mode **default**.
-- The rest is the **context**: the user's guidance. It narrows the scope ("just the commit step") or adds what the conversation doesn't show ("this was on Copilot", "I fixed it by hand after"). Where it contradicts the conversation, follow the context and say so.
+- `--since <window>` reviews past sessions in the window instead of the current conversation, in mode default or out. The window is a duration such as `7d` or `24h`, or a date, meaning from then until now.
+- The rest is the **context**: the user's guidance. It narrows the scope ("just the commit step", "only the acme-billing sessions") or adds what the conversation doesn't show ("this was on Copilot", "I fixed it by hand after"). Where it contradicts the conversation, follow the context and say so.
 
-Stop with this error, naming what was wrong, on `--out` together with `--retro-file`, `--retro-file` with no path, or any other flag: "Supported flags: `--out [<path>.md]`, and `--retro-file <path>`, repeatable. `--out` and `--retro-file` can't be combined."
+Stop with this error, naming what was wrong, on `--out` together with `--retro-file`, `--since` together with `--retro-file`, a flag missing its value, or any other flag: "Supported flags: `--since <window>`, `--out [<path>.md]`, and `--retro-file <path>`, repeatable. `--retro-file` can't be combined with `--out` or `--since`."
 
 Modes default and out go to step 2. Mode file goes to step 3.
 
@@ -69,7 +72,16 @@ Every finding has one route, and its target is named so it means the same thing 
 
 ## 2. Gather
 
-Read the conversation from its start. When part of it was summarized, say so in the report: findings come only from moments still visible or described in the context.
+Without `--since`, read the conversation from its start. When part of it was summarized, say so in the report: findings come only from moments still visible or described in the context.
+
+With `--since`, read `references/session-logs.md`, then:
+
+1. List every session in the window from every store it names that exists on this machine, with its date, repo, host, and size. Leave out the session you are running in, and the sessions the context rules out.
+2. With more than 10 sessions, show the list and ask which to read: numbers, `all`, or a repo. Wait for the answer.
+3. Read each session in its own subagent where the host has a subagent tool, otherwise one after another. Give each reader the log's path, this skill's directory, and the instruction to read `references/session-logs.md` and this file's Targets, Gather, and Writing findings sections, then return its findings in the layout of `references/retro-file.md`, rejected ones with their reasons.
+4. Merge the findings as below, noting how many sessions each came from. A new skill found in two or more sessions has its recurrence.
+
+The rest of this step is how to find and sort findings, in the conversation or in a log.
 
 Look for moments where the agent went wrong or slowly: a user correction; a skill step skipped, misread, or that misled; a skill that should have fired and didn't, or fired when it shouldn't; context the user supplied that a file could have held; a search or guess that a file could have saved; a command that failed for a reason worth recording.
 
@@ -80,9 +92,9 @@ For each moment, read its target, from the installed copy if that is all there i
   2. It names the sentence in the target that caused the behavior, or the gap where a sentence is missing. A rule that was buried, ambiguous, or scoped wrong qualifies; sharpen it.
   3. It would change what a future agent does, and it will still hold in six months.
   4. It carries no volatile detail: no SHAs, version numbers, counts, or dates.
-  5. A skill or description finding names a skill that ran in this conversation, or one that should have fired.
-  6. A new-skill finding has the user's word that the job recurs.
-- **Backlog** when a lint, script, hook, or test could enforce it, or a new skill lacks the user's word on recurrence.
+  5. A skill or description finding names a skill that ran in the session, or one that should have fired.
+  6. A new-skill finding has its recurrence: the user's word that the job recurs, or the job found in two or more sessions or retro files.
+- **Backlog** when a lint, script, hook, or test could enforce it, or a new skill lacks its recurrence.
 - **Rejected**, with the reason, otherwise. A clear rule the agent ignored is rejected: more emphasis won't fix it.
 
 Policy for one repository goes to that repository's instructions, never into a shared skill. Merge findings with the same target and the same change. No proposed findings is a valid result.
@@ -99,7 +111,7 @@ Present one numbered list:
 
 ```
 Proposed
-<n>. <route> <target>: <problem> → <change>. <here | not here: <why> | from <n> files>
+<n>. <route> <target>: <problem> → <change>. <here | not here: <why>> <from <n> sessions or files, when more than one>
 Backlog
 - <check>: <what it catches, where it runs>
 Rejected
@@ -131,6 +143,7 @@ Read `references/retro-file.md` and write the file as it says. When the write fa
 
 End with:
 
+- **Sessions**, with `--since`: how many were read, from which hosts, and each store from `references/session-logs.md` that wasn't found.
 - **Applied**: each target and the change made.
 - **Skipped**: each finding not applied, with why: not picked, not here, or already handled.
 - **Backlog**: each check, once.

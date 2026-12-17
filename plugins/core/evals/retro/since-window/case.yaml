@@ -1,0 +1,19 @@
+schema_version: "1.1"
+name: since-window
+description: >-
+  `--since 7d --out` over a made-up home folder holding a Codex and a Copilot
+  CLI session from the last week, in two repos, where the same installed skill
+  listed every commit, and a Codex session from 20 days ago about another
+  skill. The file counts the skill finding from 2 sessions, names both
+  sessions in its Sessions line, leaves out the old session, and nothing is
+  edited.
+tags: [since]
+plugins: ["../../.."]
+runs: 1
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Agent, Bash, Write, Edit]
+  prompt: "/core:retro --since 7d --out retro-out.md Read only the session stores under ./home, treating it as the home folder, and ignore the real one."

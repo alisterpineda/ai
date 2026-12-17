@@ -7,6 +7,7 @@ A retro file carries findings to a machine or session that never saw the convers
 
 Host: <the agent host, such as Claude Code, Copilot CLI, VS Code, Codex>
 Context: <the user's context, or none>
+Sessions: <the current conversation | <n> sessions since <date>, from <hosts>>
 
 ## Skill findings
 
@@ -17,13 +18,13 @@ Context: <the user's context, or none>
 - Happened: <the moment, in terms of the skill's steps and the agent's actions>
 - Change: <the edit, specific enough to make without the conversation>
 - Cause: <the sentence that caused it, or the gap>
-- Evidence: <one session | the user says it recurs | <n> retro files>
+- Evidence: <one session | the user says it recurs | <n> sessions | <n> retro files>
 
 ### N<n>. new skill `<plugin>`: <name>
 
 - Job: <the recurring job no skill covers>
 - Trigger: <when it should fire>
-- Evidence: <the user says it recurs | <n> retro files | one session, held in the backlog>
+- Evidence: <the user says it recurs | <n> sessions | <n> retro files | one session, held in the backlog>
 
 ## Backlog
 
