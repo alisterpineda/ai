@@ -49,7 +49,9 @@ Take each confirmed finding in the report's order and do the first of these that
 
 A review from the second on also lists minor findings under `## Dropped unverified`, which no verifier checked. They are not confirmed findings and go through none of the rules above. Use the list for one thing: when an entry is the same finding as one you fixed, mark that ledger entry noted, as a fix that may not have held. It leads to no fix.
 
-When this review led to no fix that is still in the tree, go to *Ask before the loop ends*. Otherwise run the project's checks, then the next review. A failure your fixes caused is yours to fix; when a fix still fails the checks after three attempts, undo that fix and mark its finding unfixed.
+When this review led to no fix that is still in the tree, go to *Ask before the loop ends*. Otherwise run the checks for this round's fixes, then the next review. A failure your fixes caused is yours to fix; when a fix still fails the checks after three attempts, undo that fix and mark its finding unfixed.
+
+**The checks for a round's fixes** are the project's checks narrowed to what the fixes changed: the build, typecheck, and lint, the test suite of each project or package a fix changed a file in, and any test the repo's instructions say reads files outside its own area. Leave out the suites of projects and packages no fix touched.
 
 ## Ask before the loop ends
 
@@ -62,7 +64,7 @@ Then act on each answer:
 - **Leave it**: mark the entry as left by the user. It stays in the report's `Deferred:` list, with the user's choice as its reason.
 - **A fix**: make it as rule 7 says, with the answer settling the choice, and mark the entry fixed. When the limit allows no further review, leave the code as it is instead and mark the entry unfixed, with the answer as its recommendation.
 
-When a fix from an answer is still in the tree, run the project's checks, then the next review. Otherwise the loop ends.
+When a fix from an answer is still in the tree, run the checks for the fixes the answers led to, then the next review. Otherwise the loop ends.
 
 ## Record for the report
 

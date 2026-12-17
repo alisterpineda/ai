@@ -45,6 +45,16 @@ argument-hint: "[--spec <path>] [--slice <n>] [--review-model <name>] [--review-
 # - Checks run once before the first review so a check the work already
 #   fails isn't taken for one a fix broke. Those failures are reported and
 #   left: the loop fixes what a review confirms.
+# - After a round of fixes the loop runs only the checks for that round's
+#   fixes, not the project's full checks. Over 29 runs on one repo with a
+#   web app and a .NET suite against Postgres in Docker (90 s growing to
+#   240 s), test runs took about 107 of 304 minutes, mostly full re-runs
+#   after each round, and web-only fixes paid for the .NET suite. Of about
+#   60 full re-runs, one caught what the fix's own test didn't: a comment in
+#   a web file tripped a .NET test that scans web sources, hence the clause
+#   on tests the repo's instructions say read other areas. The full run
+#   before the first review stays: it twice found a failing test the user
+#   then chose to fix. The price: no full run follows the last fix.
 # - The `Review:`, `Review model:` and `Findings per review:` lines and the
 #   four lists are in references/review-loop.md, the copy shared with
 #   implement, so the two reports read alike.
