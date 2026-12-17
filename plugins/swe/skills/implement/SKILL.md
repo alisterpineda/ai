@@ -271,7 +271,7 @@ Take the groups one at a time, in order. Finish step 4 for a group before starti
 
 **Delegate** a unit when its outcome, files, and check are all stated and a worker could build it from the brief alone. **Build it yourself** when the edit is smaller than its brief would be, or when it needs judgment the brief can't carry: a design choice, a change that cuts across units, code whose shape depends on what you learned building earlier units. Without a subagent tool, build every unit yourself.
 
-To delegate a group, start one subagent on the worker model, at the worker effort, and wait for its result before doing anything else. Name the worker effort to the subagent tool on every worker, the delegate effort included: a subagent given no effort runs at yours. Its prompt holds:
+To delegate a group, start one subagent on the worker model, at the worker effort, in the foreground (on Claude Code, `run_in_background: false`), and wait for its result before doing anything else. The result is final when it arrives, even when the host reports the worker still has work running. Name the worker effort to the subagent tool on every worker, the delegate effort included: a subagent given no effort runs at yours. Its prompt holds:
 
 - the absolute path of `references/worker.md`, to read first and follow exactly;
 - the group's units, in build order: for plan steps, the plan's path and the steps' numbers; otherwise each unit's text from your list;
