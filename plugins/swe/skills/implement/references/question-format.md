@@ -14,5 +14,6 @@ How a question to the user looks. The skill that sent you here says what to ask 
 ➡️ **(a).** <why>
 ```
 
-- **The recommendation weighs each option against the user's stated goal**, not against a reference product's design or the locale and shape of the sample data; a recommendation that follows one of those says so. Between options that both meet the goal, recommend the one with less to build and maintain, and say in its why what the bigger one would buy.
+- **The question is written in the project's terms.** Name things as the codebase, its docs, and the user name them, and check a term against the codebase before using it for something new; coin one only when none exists, and say so. When the options turn on a mechanism, first say in plain words what exists today and why it falls short.
+- **The recommendation weighs each option against the user's stated goal**, not against a reference product's design or the locale and shape of the sample data; a recommendation that follows one of those says so. Between options that both meet the goal and would last as the project grows, recommend the one with less to build and maintain, and say in its why what the bigger one would buy. An option the project would have to replace later doesn't meet the goal.
 - **One reply can answer them all.** Every question has a recommendation, so "go with your recommendations" settles each question in the message on its recommended option.
