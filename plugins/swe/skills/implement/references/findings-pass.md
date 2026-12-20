@@ -42,7 +42,7 @@ When the section holds no entry, remove its heading too.
 
 The template stays, with these changes:
 
-- The first line is `Built: <n> of <n> open findings from <plan path>`, and the table has one row per unit, named by its entry's title.
+- The first line is `Built: <n> of <n> units from the open findings in <plan path>`, and the table has one row per unit, named by its entry's title.
 - After `Already failing:`, add these two lists, each left out when it has no entries:
 
   ```

@@ -35,6 +35,13 @@ description: "Commit changes: stage the task's files by name, write the message,
 #   the kept rules are the ones whose failure lands an unwanted change or a
 #   secret on a shared branch, so ambient instructions ("just `git add -A`")
 #   don't switch them off, and only the user's request does.
+# - Staging by name excludes piped lists: a run staged with `git status
+#   --porcelain | ... | xargs git add`, which is `git add -A` by another name.
+# - No source removes the blank line after the title: a run read history
+#   with `%s%n%b`, took the missing blank line for the repo's pattern, and
+#   committed a subject that ran into the body.
+# - Separate requests are separate concerns: a run merged two changes asked
+#   for in separate turns because they touched the same files.
 ---
 
 # Commit
@@ -52,10 +59,10 @@ Take the message's format from the first source that sets one:
 1. The user's request in this conversation.
 2. The repository: its `CLAUDE.md`, `AGENTS.md`, or `CONTRIBUTING.md`, a commit skill it ships, and a commit template (`commit.template` in git config, or a `.gitmessage`).
 3. The user's standing instructions and own skills, then other plugins' skills in use.
-4. History: a pattern most of the last 20 commits on the branch follow (`git log -20`), such as a `feat:` prefix, a ticket key, or prose bodies. A mixed history sets nothing.
+4. History: a pattern most of the last 20 commits on the branch follow (`git log -20`, as git prints it: a format that joins subject and body, such as `%s%n%b`, hides the blank line between them), such as a `feat:` prefix, a ticket key, or prose bodies. A mixed history sets nothing.
 5. The Title and Body rules below.
 
-A source's format replaces the Title and Body rules it conflicts with; the rest still apply.
+A source's format replaces the Title and Body rules it conflicts with; the rest still apply. No source removes the blank line after the title.
 
 ## 1. Stage the task's changes
 
@@ -67,12 +74,12 @@ The task's changes are the first of these that applies:
 
 When the scope is what is already staged, commit the index as it is: run `git diff --cached` to read it, stage and unstage nothing, and go to step 2. Otherwise:
 
-- Stage files by name with `git add <path>`. Never `git add .`, `git add -A`, or `git add --all`. A rename made with `git mv` is already staged: `git add` its new path only when it was edited since, and never its old path.
+- Stage files by name with `git add <path>`. Never `git add .`, `git add -A`, or `git add --all`. A rename made with `git mv` is already staged: `git add` its new path only when it was edited since, and never its old path. Write each path into the command yourself: a list piped in from `git status`, `git diff --name-only`, or `git ls-files` stages whatever the tree holds.
 - Stage only the task's files, even when `git status` shows others as modified or untracked: those belong to the user's other work.
 - Run `git diff <file>` for each file before staging it. When a file mixes the task's changes with unrelated edits, leave it unstaged, tell the user what you found, and let them decide.
 - If files outside the task are already staged when you start, leave them staged, tell the user, and ask before committing: they may be leftovers the user staged for another purpose.
 - Leave secrets and credentials unstaged, even in files you created (a `.env` written for a test run, a token in a fixture, a private key, a cloud config with an embedded credential), and tell the user.
-- When the task's changes serve two or more independent concerns (the feature the user asked for plus an unrelated bug you fixed along the way), stop before staging: tell the user, propose one commit per concern with the files each would contain, and wait for their answer. A request to commit, however worded, doesn't settle the split.
+- When the task's changes serve two or more independent concerns (the feature the user asked for plus an unrelated bug you fixed along the way), stop before staging: tell the user, propose one commit per concern with the files each would contain, and wait for their answer. Changes the user asked for in separate requests are separate concerns, even in the same files. A request to commit, however worded, doesn't settle the split.
 - When unsure whether a file belongs, ask instead of staging it.
 
 Staging is done when `git diff --cached` shows exactly the task's changes for one concern.

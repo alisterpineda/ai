@@ -55,7 +55,7 @@ When this review led to no fix that is still in the tree, go to *Ask before the 
 
 ## Ask before the loop ends
 
-The loop is about to end. Ask the user about each deferred entry that is serious, that rule 6 deferred, and that the user hasn't answered yet in this run. With none, the loop ends.
+The loop is about to end. Ask the user about each deferred entry that was serious in any review of this run, that rule 6 deferred, and that the user hasn't answered yet in this run. With none, the loop ends.
 
 Read `references/question-format.md` and write one question per such entry, all in one message, then wait. A question gives the defect and its site, then the ways to fix it as options, with leaving the code as it is always one of them. The recommended option is the entry's recommendation. When the finding shows that something you told the user earlier was wrong, such as what an option they chose would do, say so in the question and give the corrected options.
 

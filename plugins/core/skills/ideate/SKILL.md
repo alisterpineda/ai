@@ -3,6 +3,7 @@ name: ideate
 description: Interview the user in rounds until you share an understanding of a plan, design, or decision, in any domain. Use when the user explicitly asks to be grilled, interviewed, stress-tested, or to have holes poked in a plan, design, or decision, or to work through one together before acting. Not for interviews that produce content, such as a Q&A write-up, a mock job interview, or a quiz. A single question with a clear answer gets a direct answer instead.
 # Maintainer notes (frontmatter never reaches the model):
 # - swe's spec, plan, implement and review-fix hold this question block, and the recommendation rule after it, in their references/question-format.md: change both together. The rule came from kapwa sessions where recommendations copied FamilySearch's shape and the Philippine sample data ("very Filipino centric which is NOT the point"), and others where the user asked to get ahead of a need: weighing against the goal covers both, where "recommend the smallest" would not. "Would last" came from later kapwa sessions where the smaller option was a stopgap the user turned down for the long-term design. The trigger-grill-me-terse eval pins its fixed marks here, as spec/gaps-ask, plan/questions and implement/ask-open-choice do there.
+# - The recommendation rule also lists the option that builds least, counts the user's setup steps as cost, and makes the long-term case when the bigger option wins; the facts rule covers a recommendation's reasons and whether an option can be done. From a retro over kapwa sessions: the route with no new mechanism was left off the options twice, the user asked "which is best long term?" of a recommendation, and options were recommended on an unchecked hazard and on a connection the session lacked.
 ---
 
 # Ideate
@@ -13,7 +14,7 @@ Interview the user until you both hold the same understanding of their idea, the
 
 Map the idea as a **design tree**: every decision branches into the decisions that depend on it. The **frontier** is every open decision whose prerequisites are settled.
 
-Decisions belong to the user. Facts belong to you: when a question rests on something you can look up (the codebase, files, docs, the web), look it up before asking, delegating to a subagent when one is available, and put what you found into the question. A lookup still running blocks only the questions downstream of it.
+Decisions belong to the user. Facts belong to you: when a question rests on something you can look up (the codebase, files, docs, the web), look it up before asking, delegating to a subagent when one is available, and put what you found into the question. Check the same way the reasons behind a recommendation, and that each option can be carried out from here. A lookup still running blocks only the questions downstream of it.
 
 ## Rounds
 
@@ -36,7 +37,7 @@ Every round obeys these rules:
 ```
 
 - **The question is written in the user's terms.** Name things as the user and what you looked up (the codebase, its docs) name them, and check a term there before using it for something new; coin one only when none exists, and say so. When the options turn on a mechanism, first say in plain words what exists today and why it falls short.
-- **The recommendation weighs each option against the user's stated goal**, not against a reference product's design or the locale and shape of the sample data; a recommendation that follows one of those says so. Between options that both meet the goal and would last as the project grows, recommend the one with less to build and maintain, and say in its why what the bigger one would buy. An option the project would have to replace later doesn't meet the goal.
+- **The recommendation weighs each option against the user's stated goal**, not against a reference product's design or the locale and shape of the sample data; a recommendation that follows one of those says so. List the option that builds least, such as using what already exists, even when you recommend another. Between options that both meet the goal and would last as the project grows, recommend the one with less to build, maintain, and set up, counting the user's own steps, and say in its why what the bigger one would buy. When you recommend the bigger one, its why says what the smaller one would cost as the project grows. An option the project would have to replace later doesn't meet the goal.
 
 Open each round after the first with a one-line recap of what the last answers settled.
 

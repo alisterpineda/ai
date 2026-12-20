@@ -19,7 +19,7 @@ A missing fact ends the capture: the block's line is `not captured: <the missing
 
 ## 3. Capture
 
-Use the app when it is already running. Otherwise start it as the repo says, and stop it once the capture ends, as the invariant says: so too the browser session you opened.
+Use the app when it is already running. Otherwise start it as the repo says. Once the capture ends, stop it or leave it running, as the invariant says, and close the browser session you opened.
 
 Save one PNG per screen to a folder beside the plan, named after the plan's file with `-screens` in place of `.md`, overwriting files from an earlier run. Name each file by the order and the screen: `01-person-page-life-tab.png`. Where the host can show images to the user, show them too.
 

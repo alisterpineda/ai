@@ -24,6 +24,8 @@ After the last unit, run the project's checks from the prompt, fix what your cha
 
 Give every check 10 minutes. One still running then is stopped and goes in your result as `timed out`, with its command: don't run it again or split it up.
 
+When a check moves to the background, wait for the command to exit, never for a line of its output. Before your result, stop every command you started that is still running, unless the repo's instructions say to leave it running.
+
 Any check, a unit's own or the project's, that still fails after three attempts, or that fails in code you didn't touch, goes in your result as it is. When it is a unit's own check, stop at that unit.
 
 ## Result
