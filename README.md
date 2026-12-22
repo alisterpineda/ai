@@ -28,6 +28,7 @@ flowchart LR
 | **implement** | It builds the plan, handing well-defined steps to worker agents and checking each one's work. Then it runs the review, fixes what the review confirms, and makes one commit. |
 | **code-review** | Separate reviewers look for bugs, broken repo rules, and unmet criteria. A verifier then tries to disprove each finding, so the report holds only what survived. |
 | **pr-writeup** | It writes the pull-request title and description from the finished change. |
+| **land** | Where I work without pull requests, it rebases the branch, squashes it if I want, runs the checks, and fast-forwards my local `main` to it. |
 
 The spec is optional: **plan** can work straight from what the interview agreed. Bugs enter through **diagnose**, which investigates down to the root cause and fixes nothing. Its agreed fix goes to **plan** like any other work.
 
@@ -61,6 +62,7 @@ The spec is optional: **plan** can work straight from what the interview agreed.
 | `/swe:review-fix` | Runs the same review-and-fix loop on work built another way, such as a prototype. |
 | `/swe:diagnose` | Finds a bug's root cause and offers a hand-off to `plan`. |
 | `/swe:code-review` | Reviews a diff, branch, or commit and reports verified findings. |
+| `/swe:land` | Lands a branch on local `main` without a pull request, once the checks pass. It never pushes. |
 | `commit-message` | Stages only the task's files and writes the commit message. |
 | `pr-writeup` | Writes a PR title and description for pasting. |
 
