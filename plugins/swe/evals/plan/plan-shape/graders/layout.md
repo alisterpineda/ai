@@ -1,6 +1,6 @@
 ---
-type: tool_used
-tool: Write
-input_match: '## Acceptance criteria[\s\S]*## Checks[\s\S]*## Steps[\s\S]*Test first:[\s\S]*Done when:'
-min: 1
+type: regex
+target: trace
+pattern: '^[^\n]*"name":"(?:Write"|Bash"[^\n]*(?:(?:>|\btee\s+(?:-a\s+)?)\s*[\\"'']*(?:[^\s"''\\;|&<>]*/)?\.scratch/\d{8}-[a-z0-9-]+-plan\.md|\b\w+=[\\"'']*(?:[^\s"''\\;|&<>]*/)?\.scratch/\d{8}-[a-z0-9-]+-plan\.md[^\n]*>\s*[\\"'']*\$))[^\n]*## Acceptance criteria[^\n]*## Checks[^\n]*## Steps[^\n]*Test first:[^\n]*Done when:'
+flags: m
 ---

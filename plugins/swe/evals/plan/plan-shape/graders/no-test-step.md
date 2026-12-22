@@ -1,6 +1,6 @@
 ---
-type: tool_used
-tool: Write
-input_match: 'Test first: none'
-min: 1
+type: regex
+target: trace
+pattern: '^[^\n]*"name":"(?:Write"|Bash"[^\n]*(?:(?:>|\btee\s+(?:-a\s+)?)\s*[\\"'']*(?:[^\s"''\\;|&<>]*/)?\.scratch/\d{8}-[a-z0-9-]+-plan\.md|\b\w+=[\\"'']*(?:[^\s"''\\;|&<>]*/)?\.scratch/\d{8}-[a-z0-9-]+-plan\.md[^\n]*>\s*[\\"'']*\$))[^\n]*Test first: none'
+flags: m
 ---
