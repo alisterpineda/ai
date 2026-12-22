@@ -88,6 +88,12 @@ argument-hint: "[--review-model <name>] [--review-effort <level>] [target …] [
 # - Test first data must pass a right build, from helpers whose bodies were
 #   read: in 2 plans about half the review findings were setups described
 #   from a helper's name, or inputs refused before the behavior under test.
+# - An open screen layout is asked with a mockup because the user asked for
+#   one in 17 sessions of one repo in three weeks, and one plan went through
+#   5 reviews with a layout nobody had asked about, which its first mockup
+#   overturned. The mockup stays in the chat, with no file and no line on the
+#   step: the build runs in a fresh session, so the plan holds the layout in
+#   words. Add more only when a build gets an approved layout wrong.
 ---
 
 # Plan
@@ -162,6 +168,7 @@ Note every place the code and the source disagree: a name the source uses that d
 Collect what only the user can settle:
 
 - choices that change behavior a user could observe and that neither the source nor the code settles: an ambiguity, a contradiction, a conflict between tickets, a disagreement from step 3;
+- each layout of a new or rearranged screen that neither the source nor a similar screen in the repo settles: show a mockup in the chat with the question, as a text sketch where the host can't draw one, and write the approved layout under Decisions in words a builder can follow without seeing it;
 - each held-back requirement, as one question: its body quotes the requirement with its author and ticket, and its options are to plan it or leave it out;
 - scope questions, such as whether a ticket's child items are in;
 - derived criteria from step 2, as one question: its body lists them, numbered, each with its quoted source line, and its options are to accept them as listed or to correct them.
