@@ -43,13 +43,18 @@ The arguments are targets, then context, read by judgment rather than by a fixed
 
 Use judgment where the words don't settle it. A file named inside a sentence ("crashes when `config.yaml` reloads") is part of the description, not a target. A URL to something that isn't an issue or work item is context. When you made a judgment call, say which reading you didn't take, so the user can correct it.
 
-Before anything else, print the echo line on a line of its own:
+Before anything else, print the echo line on a line of its own, so the user can catch a misread argument:
 
 ```
-Diagnosing: <kind>: <ref>[, <kind>: <ref> …][ + context: "<context>"][ (<the reading not taken>)]
+Diagnosing <source>.[ Your note: "<context>"][ (<the reading not taken>)]
 ```
 
-`<kind>` is `github`, `ado`, `spec`, `report`, `text`, or `conversation`. `<ref>` is `<owner>/<repo>#<n>`, `<org>/<project>#<id>`, the file path, the first few words of the text in quotes, or `conversation`. A file is `spec` or `report` per step 2, so print the line once you have read the files.
+`<source>` is one of these, with several targets joined by commas and "and":
+
+- tickets: `GitHub issue <owner>/<repo>#<n>` or `Azure DevOps work item <org>/<project>#<id>`
+- a file: `the spec <path>` or `the report <path>`, per step 2, so print the line once you have read the files
+- free text: `"<the first few words>"`, in quotes
+- the conversation: `the bug from our conversation`
 
 Done when the echo line is printed.
 

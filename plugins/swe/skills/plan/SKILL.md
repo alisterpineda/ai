@@ -120,13 +120,17 @@ One run plans one source. Stop with a message saying so when given a spec file t
 
 The review model, when no flag set it or the subagent tool rejects the flag's, is the **delegate model** for reviewers: read `references/delegate-model.md` for it, and take its Reviewer column. The review effort, when no flag set it, is the delegate effort for reviewers, from the same file. Steps 2 and 3 start their subagents on the delegate model and effort for researchers, the same file's Researcher column. Name the effort to the subagent tool on every subagent, the file's included: a subagent given no effort runs at yours. When the subagent tool answers with a launch notice instead of the result, the result comes later as a completion notification: wait for it, and until it arrives change nothing and send no report. A launch notice is not a failed subagent. When the subagent tool takes no effort, or rejects the level, that subagent runs at your own effort: on the report's `Review model:` line, write `the session's` in the level's place, and add why after the word `effort`: `(the subagent tool took none)` or `(<level> was rejected)`.
 
-Before anything else, print the echo line on its own line:
+Before anything else, print the echo line on its own line, so the user can catch a misread argument:
 
 ```
-Planning: <kind>: <ref>[, <kind>: <ref> …][ + context: "<context>"]
+Planning from <source>.[ Your note: "<context>"]
 ```
 
-`<kind>` is `spec`, `github`, `ado`, or `conversation`. `<ref>` is the file path, `<owner>/<repo>#<n>`, `<org>/<project>#<id>`, or the block's name (`Shared understanding`, `Agreed fix`, or `discussion` when there is no block).
+`<source>` is one of these, with several tickets joined by commas and "and":
+
+- a spec: its file path
+- tickets: `GitHub issue <owner>/<repo>#<n>` or `Azure DevOps work item <org>/<project>#<id>`
+- the conversation: `the Shared understanding above`, `the Agreed fix above`, or `our conversation` when there is no block
 
 ## 2. Gather the criteria
 

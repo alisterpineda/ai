@@ -2,6 +2,8 @@
 
 The report must stand on its own for someone who didn't watch the run. Facts only: what was reported, what you ran and saw, what you concluded, and how sure you are. A section marked *(when …)* appears only when its condition holds. Inside a group, leave out any section with nothing in it.
 
+On the `Targets:` line, `<kind>` is `github`, `ado`, `spec`, `report`, `text`, or `conversation`. `<ref>` is `<owner>/<repo>#<n>`, `<org>/<project>#<id>`, the file path, the first few words of the text in quotes, or, for the conversation, left out with its colon.
+
 ```
 # Diagnosis: <short title>
 
