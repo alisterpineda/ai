@@ -9,7 +9,7 @@ compatibility: "Hosts that ignore disable-model-invocation lose the user-only in
 disable-model-invocation: true
 argument-hint: "[context]"
 
-# Maintainer notes (frontmatter never reaches the model):
+# Maintainer notes (hosts that strip frontmatter never show these to the model):
 # - references/path.md has identical copies in plan and diagnose; the repo's
 #   check script fails when they differ, so edit all three together.
 # - The layout is the default only: /swe:plan, /swe:diagnose, and

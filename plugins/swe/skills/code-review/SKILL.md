@@ -13,7 +13,7 @@ argument-hint: "[--spec <spec, plan, or ticket URL>] [--slice <n>] [--model <nam
 context: fork
 background: true
 
-# Maintainer notes (frontmatter never reaches the model):
+# Maintainer notes (hosts that strip frontmatter never show these to the model):
 # - A thin wrapper: the review itself is swe:code-review-core, which
 #   /swe:implement's review loop also calls. This skill adds only the user
 #   command and where the review runs.

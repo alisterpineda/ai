@@ -11,15 +11,16 @@ compatibility: "Spawns parallel subagents where the host has a subagent tool, an
 # foreground subagent on a host without one; /swe:implement a foreground
 # subagent).
 
-# Maintainer notes (frontmatter never reaches the model):
+# Maintainer notes (hosts that strip frontmatter never show these to the model):
 # - An engine apart from /swe:code-review because two user-invoked skills
 #   can't call each other: the review loop of /swe:implement and
 #   /swe:review-fix calls this one by name.
 #   The references and scripts live here; the user command is a thin wrapper.
 # - "The report ends the run" names the caller on purpose. Worded flatly, one
 #   run in three ended a calling skill's turn on the review's report.
-# - Subagents run in the foreground because a fork receives results only from
-#   foreground subagents; background reviewers would never reach verification.
+# - Subagents are asked for in the foreground so their results come back in
+#   the same turn. Some hosts launch them in the background anyway, hence the
+#   launch-notice sentence; whether a fork gets those notices is untested.
 # - The snapshot command runs alone so the shell tool reports its exit code and
 #   it matches a single permission rule.
 # - The reviewer and verifier rules (snapshot citing, data, read-only) live in
@@ -75,7 +76,7 @@ In PowerShell on Windows, `bash` is missing or is WSL's launcher, which can't ru
 
 The shell tool reports a non-zero exit code itself, so add no `echo $?` or other command to see it.
 
-Pass `$ARGUMENTS` verbatim, in order: the script owns every argument rule, and its message is the user's answer. Add `--snapshots <dir>` when the host has a session scratchpad.
+Pass `$ARGUMENTS` verbatim, in order, adding only the quotes that keep each value one literal argument (a path with spaces, a URL with `?` or `&`): the script owns every argument rule, and its message is the user's answer. Add `--snapshots <dir>` when the host has a session scratchpad.
 
 The manifest gives the values every later step uses: `diff:`, `log:` (or `none`), `spec:`, `slice:`, `model:`, `effort:` (`none` or `default` when not given), `serious only:`, the file table, and any uncaptured untracked files.
 
@@ -95,7 +96,7 @@ When `spec:` is a URL, fetch it with one call to the skill `swe:fetch-tickets`, 
 | Standards | `references/standards.md` | Always |
 | Spec | `references/spec.md` | When the manifest names a spec |
 
-Spawn one reviewer per axis, all in one message, in the **foreground** (on Claude Code, `run_in_background: false`), with the manifest's model and effort. When `model:` is `default`, or the host rejects the model it names, the model is the delegate model for reviewers: read `references/delegate-model.md` for it, and take its Reviewer column. When `effort:` is `default`, the effort is the delegate effort for reviewers, from the same file. Each prompt gives:
+Spawn one reviewer per axis, all in one message, in the **foreground** (on Claude Code, `run_in_background: false`), with the manifest's model and effort. When the subagent tool answers with a launch notice instead of the result, the result comes later as a completion notification: wait for every one, and until they arrive change nothing and send no report. A launch notice is not a failed subagent. When `model:` is `default`, or the host rejects the model it names, the model is the delegate model for reviewers: read `references/delegate-model.md` for it, and take its Reviewer column. When `effort:` is `default`, the effort is the delegate effort for reviewers, from the same file. Each prompt gives:
 
 1. The absolute path of its charter, to read first and follow exactly.
 2. The resolved target, the file table, and the absolute `diff:` path.

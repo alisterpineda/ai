@@ -6,7 +6,7 @@ The skill that sent you here named **the work** (the files whose findings are yo
 
 ## Run a review
 
-Start one general-purpose subagent on the review model, at the review effort, in the foreground (on Claude Code, `run_in_background: false`), and wait for its result before doing anything else. Its prompt holds:
+Start one general-purpose subagent on the review model, at the review effort, in the foreground (on Claude Code, `run_in_background: false`), and wait for its result before doing anything else. When the tool answers with a launch notice instead of the result, the result comes later as a completion notification: wait for it, and until it arrives change nothing and send no report. A launch notice is not a failed subagent. Its prompt holds:
 
 - the repository's absolute path, to work from;
 - to invoke the skill `swe:code-review-core`, by name, and follow it to the end, with these arguments and no target: `--uncommitted`, then `--spec <the source's absolute path>` when the source is a file, then `--slice <n>` when the work is one slice of the source, `--model <name>` when the arguments held `--review-model`, `--effort <the review effort>`, and `--serious-only` on the second review and every later one;

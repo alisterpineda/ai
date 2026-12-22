@@ -10,7 +10,7 @@ compatibility: "Hosts that ignore disable-model-invocation lose the user-only in
 disable-model-invocation: true
 argument-hint: "[--since <window>] [--out [<path>.md]] [--retro-file <path> …] [context]"
 
-# Maintainer notes (frontmatter never reaches the model):
+# Maintainer notes (hosts that strip frontmatter never show these to the model):
 # - Built from aihero's /retro (trace every finding to a moment; mechanical
 #   rules become checks) and Cursor pstack's reflect (six-month test; read the
 #   target first; Proposed / Rejected / Backlog).
@@ -44,7 +44,7 @@ When the host leaves the line above unfilled, take the arguments from the user's
 
 - `--out` sets mode **out**. The word after it is the file's path when it ends in `.md`; otherwise the path is `retro-<YYYYMMDD-HHMM>.md` in the OS temp folder.
 - `--retro-file <path>` sets mode **file**. Repeat the flag once per file.
-- Neither sets mode **default**.
+- With neither flag, the mode is **default**.
 - `--since <window>` reviews past sessions in the window instead of the current conversation, in mode default or out. The window is a duration such as `7d` or `24h`, or a date, meaning from then until now.
 - The rest is the **context**: the user's guidance. It narrows the scope ("just the commit step", "only the acme-billing sessions") or adds what the conversation doesn't show ("this was on Copilot", "I fixed it by hand after"). Where it contradicts the conversation, follow the context and say so.
 

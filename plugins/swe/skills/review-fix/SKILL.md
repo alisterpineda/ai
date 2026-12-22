@@ -11,7 +11,7 @@ compatibility: "The review runs the skill swe:code-review-core, called by name i
 disable-model-invocation: true
 argument-hint: "[--spec <path>] [--slice <n>] [--review-model <name>] [--review-effort <level>] [--commit] [context]"
 
-# Maintainer notes (frontmatter never reaches the model):
+# Maintainer notes (hosts that strip frontmatter never show these to the model):
 # - Exists because /swe:implement's review loop was reachable only through a
 #   build. Work made another way (a prototype kept, edits made by hand) had
 #   /swe:code-review and then the typed turns the loop replaced: "apply what
@@ -87,7 +87,7 @@ A model no flag set, or one the subagent tool rejects, is the delegate model for
 
 ## 2. Settle the work
 
-Run `git status --porcelain` and keep its output: the **starting changes**. When it is empty, stop, and your whole final message is: `Nothing to review: the tree has no uncommitted changes. /swe:review-fix reviews and fixes uncommitted work; /swe:code-review reviews a branch, commit, or range, report-only.`
+Run `git status --porcelain -uall`, which lists each file of a new folder, and keep its output: the **starting changes**. When it is empty, stop, and your whole final message is: `Nothing to review: the tree has no uncommitted changes. /swe:review-fix reviews and fixes uncommitted work; /swe:code-review reviews a branch, commit, or range, report-only.`
 
 - **The work** is every file in the starting changes.
 - **The source** is the `--spec` file, read now, in the named slice when there is one, together with the context and what this conversation settled about the work. With none of these there is no source: a rule that asks what the source states then finds nothing stated.

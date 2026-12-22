@@ -54,7 +54,7 @@ Look first between an orchestrator and the files its subagents read: a prompt re
 - A description loads in every session. Lead with the skill's key word, give one trigger per distinct case (synonyms are one case), and leave out what the body says.
 - Make a skill user-invoked with `disable-model-invocation: true` unless the agent or another skill must reach it on its own. Its description then leaves the model's context, and only `/name` runs it. `user-invocable: false` is the reverse: hidden from the `/` menu, still loaded by the model, description still paid.
 - Claude Code, Copilot CLI, and VS Code honor both fields. Codex reads neither; it takes `policy.allow_implicit_invocation: false` in the skill's `agents/openai.yaml`.
-- Two user-invoked skills can't call each other. Put rules both need in a plain file both point at.
+- Two user-invoked skills can't call each other. Put rules both need in a reference file copied into each, or in a model-invocable skill both call by name: a skill installed on its own can't read another's directory.
 
 ## Maintainer notes
 

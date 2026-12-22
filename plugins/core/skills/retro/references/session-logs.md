@@ -6,7 +6,7 @@ A session is in the window when its log was last modified inside it. Every log i
 
 | Host | Store | Repo of the session | Skip |
 |---|---|---|---|
-| Claude Code | `~/.claude/projects/<folder-slug>/<id>.jsonl`; subagents' logs in `<id>/subagents/*.jsonl` belong to that session | `cwd` in the entries; the slug is the folder with `/` turned into `-` | every entry whose `type` is not `user` or `assistant`, such as `api-request*` and `file-history-snapshot` |
+| Claude Code | `~/.claude/projects/<folder-slug>/<id>.jsonl`; subagents' logs in `<id>/subagents/*.jsonl` belong to that session | `cwd` in the entries; the slug is the folder with every character that isn't a letter or digit turned into `-` | every entry whose `type` is not `user` or `assistant`, such as `api-request*` and `file-history-snapshot` |
 | Codex | `~/.codex/sessions/YYYY/MM/DD/rollout-<time>-<id>.jsonl` | `cwd` in the first line, `"type": "session_meta"` | `reasoning` items, `token_count` events |
 | Copilot CLI, and VS Code's agent host | `~/.copilot/session-state/<id>/events.jsonl` | `cwd` or `git_root` in `workspace.yaml` beside it | `session.binary_asset` (base64 data), `session.usage_*`, `hook.*` |
 | VS Code Copilot Chat | `<VS Code user folder>/workspaceStorage/<hash>/chatSessions/<id>.json` or `.jsonl` | `folder` in `workspace.json` in the `<hash>` folder | |

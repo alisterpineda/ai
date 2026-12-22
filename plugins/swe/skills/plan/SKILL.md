@@ -10,7 +10,7 @@ compatibility: "Tickets come through the skill swe:fetch-tickets, called by name
 disable-model-invocation: true
 argument-hint: "[--review-model <name>] [--review-effort <level>] [target …] [context]"
 
-# Maintainer notes (frontmatter never reaches the model):
+# Maintainer notes (hosts that strip frontmatter never show these to the model):
 # - Steps sit under their slice's heading, so a slice's steps and their order
 #   are the layout's, not a tag on each step that can disagree with it. The
 #   name stays "slice" (a vertical slice): "phase" draws setup/core/polish
@@ -118,7 +118,7 @@ The arguments are flags, then targets, then context, read by judgment:
 
 One run plans one source. Stop with a message saying so when given a spec file together with tickets, or two spec files. Also stop when a leading word looks like a path or URL but names no existing file, GitHub issue, or Azure DevOps work item: name it, and say which targets plan takes.
 
-The review model, when no flag set it or the subagent tool rejects the flag's, is the **delegate model** for reviewers: read `references/delegate-model.md` for it, and take its Reviewer column. The review effort, when no flag set it, is the delegate effort for reviewers, from the same file. Steps 2 and 3 start their subagents on the delegate model and effort for researchers, the same file's Researcher column. Name the effort to the subagent tool on every subagent, the file's included: a subagent given no effort runs at yours. When the subagent tool takes no effort, or rejects the level, that subagent runs at your own effort: on the report's `Review model:` line, write `the session's` in the level's place, and add why after the word `effort`: `(the subagent tool took none)` or `(<level> was rejected)`.
+The review model, when no flag set it or the subagent tool rejects the flag's, is the **delegate model** for reviewers: read `references/delegate-model.md` for it, and take its Reviewer column. The review effort, when no flag set it, is the delegate effort for reviewers, from the same file. Steps 2 and 3 start their subagents on the delegate model and effort for researchers, the same file's Researcher column. Name the effort to the subagent tool on every subagent, the file's included: a subagent given no effort runs at yours. When the subagent tool answers with a launch notice instead of the result, the result comes later as a completion notification: wait for it, and until it arrives change nothing and send no report. A launch notice is not a failed subagent. When the subagent tool takes no effort, or rejects the level, that subagent runs at your own effort: on the report's `Review model:` line, write `the session's` in the level's place, and add why after the word `effort`: `(the subagent tool took none)` or `(<level> was rejected)`.
 
 Before anything else, print the echo line on its own line:
 

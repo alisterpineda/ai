@@ -10,7 +10,7 @@ compatibility: "Needs git for history, bisect, and temporary instrumentation; ou
 disable-model-invocation: true
 argument-hint: "[target …] [context]"
 
-# Maintainer notes (frontmatter never reaches the model):
+# Maintainer notes (hosts that strip frontmatter never show these to the model):
 # - references/path.md has identical copies in spec and plan; the repo's check
 #   script fails when they differ, so edit all three together.
 ---

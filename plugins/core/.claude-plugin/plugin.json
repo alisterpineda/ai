@@ -1,6 +1,6 @@
 {
   "name": "core",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "General-purpose skills not tied to one domain: ideate, a round-based interview that reaches a shared understanding of a plan, design, or decision; writing-for-ai, for writing instructions an agent follows the same way every run, at the lowest load; and retro, which turns what went wrong in a session into fixes to skills, repo instructions, or memory, here or through a retro file carried to another machine.",
   "author": {
     "name": "Alister Pineda",
