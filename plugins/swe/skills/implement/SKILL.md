@@ -160,13 +160,18 @@ argument-hint: "[--worker-model <name>] [--worker-effort <level>] [--review-mode
 #   files a unit changed, there it is every uncommitted file.
 # - The table is written out from tiers. Each vendor has a top, a smart, and
 #   a fast model (Fable or Mythos, Opus, Sonnet; Astra, Sol, Terra; Carbon,
-#   Neon, Hydrogen). Workers and researchers take the fast tier and
+#   Neon, Helium). Workers and researchers take the fast tier and
 #   reviewers the smart one, never above the session's model, so a row
 #   whose model is at or below the role's tier says "your own", and so does
 #   the last row, where workers still keep the conversation's context small.
 #   It names models per vendor because Copilot runs this skill on other
 #   vendors' models. A new vendor adds a row for each of its models above
 #   the fast one.
+# - The fallback table keeps a role in its tier when a host lacks the newest
+#   model: Copilot leaves Opus 5.6 off for enterprises without zero data
+#   retention, and Gemini Helium was days old when it went in. When a new
+#   model replaces a delegate, the old one becomes its fallback until
+#   Copilot retires it.
 # - Workers take the fast tier because they get only the units a brief fully
 #   states, usually from a plan that did the thinking, and the session checks
 #   each one. If takeovers or review findings climb, raise the Worker
