@@ -9,7 +9,7 @@ Personal plugin marketplace for AI coding-agent customizations (skills, hooks, a
 - `README.md` — install instructions per tool.
 - `scripts/check-manifests.py` — checks every plugin's Agent Plugins 1.0 conformance: the root manifest against the schema its `$schema` names (fetched at run time, so it needs network) and against the Claude manifest, the Copilot layout, and skill frontmatter limits. It also fails any `.claude-plugin/plugin.json` `dependencies` entry that names a plugin missing from this marketplace, and any `skills/*/references/<name>` file whose copies in a plugin's other skills differ. Its `CLAUDE_ONLY` set lists the plugins exempt from carrying a root manifest. Run with `uv run scripts/check-manifests.py`.
 - `scripts/check.py` — runs every deterministic check: each `*-test.sh`, `check-manifests.py`, `claude plugin validate` on the marketplace and each plugin, and the version-bump check (each plugin with a file changed since the base, committed or not, sits exactly one step over the base's version). The base is `origin/main` unless `--base <ref>` names another. Run with `uv run scripts/check.py`.
-- `.github/workflows/check.yml` — runs `check.py` on Linux and macOS for each push to `main` (against the commit before the push) and each pull request (against its target branch).
+- `.github/workflows/check.yml` — runs `check.py` on Linux for each push to `main` (against the commit before the push) and each pull request (against its target branch).
 
 ## Plugin skeleton
 
