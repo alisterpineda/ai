@@ -1,0 +1,100 @@
+# All slices
+
+Build every unfinished slice of a plan, one at a time, each in its own subagent, the **slice runner**. You are the coordinator: you start the runners, check what each one leaves, and carry its questions to the user. You build, review, fix, and commit nothing yourself. `SKILL.md`'s invariants hold here; its steps 2 to 8 are the runners', except where this file sends you to one.
+
+## 1. Check that the run can start
+
+Take these in order. A stop changes nothing, and its message gives the reason.
+
+1. **The source** is a plan in a file: the target, or the file the conversation's latest plan was saved to. Stop on any other source, tickets and specs included. A plan with no slices needs no runners: go back to `SKILL.md` step 2 and build it as if `--all` weren't there.
+2. **The arguments agree.** Stop when they also hold `--no-review` or `--no-commit`, or the user said in this conversation to leave the work uncommitted: a slice builds on the commits of the ones before it. Stop when the context names a slice, steps, or `findings`, or narrows the work in any other way: `--all` builds everything left. Other context goes to every runner.
+3. **There are slices to build**: the ones with a step not marked `Done:`, in the plan's order. With none, stop, say the plan is built, and give the `To settle the plan's open findings:` block when it has entries.
+4. **The tree can take commits.** `HEAD` is on a branch, with no merge, rebase, cherry-pick, or revert under way, and the tree is **clean**: `git status --porcelain -uall`, run from the repository's root, lists nothing except the plan's own file. Otherwise stop and list the files or name the state.
+5. **You have a subagent tool.** Without one, build the first of these slices alone, as *One slice only* says.
+
+Then tell the user, in one message, which slices the run will build.
+
+## 2. Run each slice
+
+Take the slices one at a time, in order. Finish step 3 for a slice before starting the next.
+
+Record `git rev-parse HEAD`. Start one general-purpose subagent in the foreground, and wait for its result as `SKILL.md` step 3 says for a worker, launch notices included. It does the session's own work, so it runs on your own model at your own effort, and the delegate table doesn't apply: leave the tool's model and effort unset, and name your own model only where the tool would otherwise pick another. Its prompt holds:
+
+- the absolute path of `references/slice-runner.md`, to read first and follow exactly;
+- the absolute path of this skill's `SKILL.md`;
+- the repository's absolute path, to work from;
+- the arguments: the worker and review flags this run was given, the plan's absolute path, `slice <n>`, and any other context;
+- the number its first question takes, one after the last question in this conversation.
+
+The runner's result opens with a `Status:` line:
+
+- **`question`**: send the user its questions as written, and wait. Then continue the same runner with the user's answers, word for word. Where the host can't continue it, start a fresh runner whose prompt also holds everything the first one returned and the answers. Its next result is handled the same way.
+- **`no subagents`**: on the first slice, go to *One slice only*. On a later one, stop.
+- **`committed`** or **`nothing to change`**: go to step 3.
+- **`stopped`**, any other result, or a runner that failed: stop.
+
+## 3. Check the slice
+
+A runner's status is a claim. Check it:
+
+- **`committed`**: `HEAD` has moved from the commit you recorded to the one the runner reported, every step of the slice is marked `Done:` in the plan, and the tree is clean as in step 1. When all that is missing is the mark of a step whose check the runner reported as passed, add it as `SKILL.md` step 8 says.
+- **`nothing to change`**: `HEAD` hasn't moved, and the tree is clean. Its steps may stay unmarked.
+
+When something doesn't fit, stop, and name it. Otherwise tell the user in one line that the slice is done, with its commit, and take the next slice.
+
+## 4. Finish
+
+A stop leaves the tree as it is, uncommitted work included, and starts no further slice.
+
+When every slice was built and the plan's `## Open findings` holds no entry, read `references/screens.md` and follow it, with every slice of this run as its units.
+
+Your final message is this template, as plain markdown with no code fence around it. Keep the fixed labels as worded. `SKILL.md` step 7's rules on line ends, lists, and command blocks apply.
+
+````
+Built: <n> of <n> slices from <plan path>
+
+| Slice | Result | Review | Open findings |
+|---|---|---|---|
+| <n>. <name> | <short sha> <title> / nothing to change / stopped / not started | <the runner's `Review:` line, up to its first semicolon> | <n> |
+
+<when the run stopped: Stopped at slice <n>: <why, what was tried, and the files left uncommitted>>
+
+Cautious readings:
+- Slice <n>: <the reading>
+
+Already failing:
+- Slice <n>: <the check, with its command>
+
+Not run:
+- Slice <n>: <the check>: needs <the access>
+
+Deferred:
+- Slice <n>: <the entry, its recommendation included>
+
+Unfixed:
+- Slice <n>: <the entry, its recommendation included>
+
+<when the plan's section holds entries: Open findings: <n> in <plan path>>
+
+<when the plan is finished: the Screens block, as `references/screens.md` gives it>
+
+<when it committed: Commits: <n>, all after <short sha of `HEAD` when the run started>. Nothing was pushed.>
+
+<the command blocks that apply, below>
+````
+
+The lists hold every entry the runners reported under those labels, one bullet each. Command blocks, in this order:
+
+- When the run stopped with slices left:
+
+  ````
+  To build the remaining slices, once the tree is clean:
+  ```
+  /swe:implement <absolute path> --all
+  ```
+  ````
+- When every slice was built and the plan's `## Open findings` holds entries: the `To settle the plan's open findings:` block from `SKILL.md` step 7.
+
+## One slice only
+
+The host can't start the subagents a slice runner needs. Follow `SKILL.md` from step 2 yourself, for the first unfinished slice alone, as if the context named it. Its report takes one more line after `Workers:`: `Only slice <n> was built: this host can't give each slice a subagent of its own.`

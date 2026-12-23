@@ -1,14 +1,14 @@
 ---
 # ── Portable (agentskills.io spec) ──
 name: implement
-description: "Implement decided work: a plan, a spec, GitHub issues, Azure DevOps work items, or what the conversation agreed. The session's model orchestrates: it splits the work into units, hands the well-specified ones to worker subagents, builds the tiny and the judgment-heavy ones itself, and checks each worker's units. It then reviews the result with swe:code-review-core, fixes what needs no choice from you, and reviews again, up to 7 times; --no-review skips that. Workers run on the vendor's fast tier, reviews on its smart tier, up to the session's model, at medium effort. When the review leaves nothing open, it makes one commit, never pushed; --no-commit, a skipped review, or a file that already held uncommitted changes leaves the work uncommitted. On a plan, the context `findings` settles its open findings. Usage: /swe:implement [--worker-model <name>] [--worker-effort <level>] [--review-model <name>] [--review-effort <level>] [--no-review] [--no-commit] [target …] [context]. User-invoked only."
+description: "Implement decided work: a plan, a spec, GitHub issues, Azure DevOps work items, or what the conversation agreed. The session's model orchestrates: it splits the work into units, hands the well-specified ones to worker subagents, builds the tiny and the judgment-heavy ones itself, and checks each worker's units. It then reviews the result with swe:code-review-core, fixes what needs no choice from you, and reviews again, up to 7 times; --no-review skips that. Workers run on the vendor's fast tier, reviews on its smart tier, up to the session's model, at medium effort. When the review leaves nothing open, it makes one commit, never pushed; --no-commit, a skipped review, or a file that already held uncommitted changes leaves the work uncommitted. On a plan, --all builds every unfinished slice, and the context `findings` settles its open findings. Usage: /swe:implement [flags] [target …] [context]. User-invoked only."
 compatibility: "Workers need a subagent tool, else the session builds every unit; where it takes no model, workers and reviews use the session's. Tickets come through the skill swe:fetch-tickets, called by name, else a paste: GitHub needs gh or the public API; Azure DevOps a work-item MCP tool or az. The review runs the skill swe:code-review-core, called by name in a subagent, or inline without one; unreachable, the review is skipped. Hosts that ignore disable-model-invocation lose the user-only guarantee."
 
 # ── Non-spec extensions, honored by Claude Code and GitHub Copilot ──
 # Blocks auto-invocation; only /swe:implement works. Runs inline, without
 # context: fork, so the user sees the run and can answer its questions.
 disable-model-invocation: true
-argument-hint: "[--worker-model <name>] [--worker-effort <level>] [--review-model <name>] [--review-effort <level>] [--no-review] [--no-commit] [target …] [context]"
+argument-hint: "[--all] [--worker-model <name>] [--worker-effort <level>] [--review-model <name>] [--review-effort <level>] [--no-review] [--no-commit] [target …] [context]"
 
 # Maintainer notes (hosts that strip frontmatter never show these to the model):
 # - Deliberately small. The earlier implement (removed in 2.0.0) carried a
@@ -223,6 +223,25 @@ argument-hint: "[--worker-model <name>] [--worker-effort <level>] [--review-mode
 # - /swe:plan's report gives the /swe:implement command, and the report here
 #   gives the /swe:code-review line when the review was skipped: both skills
 #   are user-invoked, so neither can call the other.
+# - --all exists because every plan was built by opening a fresh session per
+#   slice and typing the next `slice <n>`: of 171 slice runs, 167 ended in a
+#   commit and 144 took no other input, while 19 of 132 gaps between slices
+#   passed 30 minutes. One runner per slice keeps the fresh context those
+#   sessions gave: a slice peaks at about 167K tokens (median), so slices in
+#   one context would be compacted over and over. It is a flag, not a context
+#   word like `findings`, so free text such as "all the CLI parts" can't set
+#   it, and it takes no range: "all" with "only these" contradicts itself.
+# - A runner reads this file by path, since no host lets the model call a
+#   user-only skill by name. That is also why --all is a mode here and not a
+#   skill of its own, which could neither call this one nor read its files.
+# - --all needs three levels of subagents: runner, reviewer, and the review's
+#   own. Claude Code allows three by default, so nothing may add a level.
+#   Where only the review's own are missing, code-review-core runs its
+#   charters in the reviewer's context, which still never saw the build.
+# - Subagents can't ask the user, so a runner returns its question and is
+#   continued with the answer. The tree state file goes back with it for hosts
+#   that can't continue a subagent: a fresh runner that recorded its own would
+#   take the first one's work for the user's, and step 6 would never commit.
 # - references/question-format.md has identical copies in spec, plan, and
 #   review-fix; the repo's check script fails when they differ, so edit all
 #   four together.
@@ -254,13 +273,14 @@ ARGUMENTS: $ARGUMENTS
 
 ## 1. Read the arguments
 
+- **`--all`**, wherever it stands in the arguments, builds every unfinished slice of a plan, one after another.
 - **`--worker-model <name>`** sets the **worker model**, the model workers run on.
 - **`--worker-effort <level>`** sets the **worker effort**, the effort workers run at: `low`, `medium`, `high`, `xhigh`, or `max`.
 - **`--review-model <name>`** sets the **review model**, the model step 5's reviews run on.
 - **`--review-effort <level>`** sets the **review effort**, the effort those reviews run at, from the same levels.
 - **`--no-review`** skips step 5, and with it step 6's commit.
 - **`--no-commit`** skips step 6's commit.
-- Any other word starting with `--`, one of the first four flags with no value, or an effort flag with another level, stops the run before anything is read or built, even a flag that asks for what the run does anyway. The final message then starts with this line: `/swe:implement takes six flags: --worker-model <name>, --worker-effort <level>, --review-model <name>, --review-effort <level>, --no-review, and --no-commit.`
+- Any other word starting with `--`, a model or effort flag with no value, or an effort flag with another level, stops the run before anything is read or built, even a flag that asks for what the run does anyway. The final message then starts with this line: `/swe:implement takes seven flags: --all, --worker-model <name>, --worker-effort <level>, --review-model <name>, --review-effort <level>, --no-review, and --no-commit.`
 
 A model no flag set, or one the subagent tool rejects, is the delegate model for its role, and an effort no flag set is the delegate effort for its role: read `references/delegate-model.md` for both, and take the Worker column for the worker model and effort and the Reviewer column for the review's. When the subagent tool takes no effort, or rejects the level, that subagent runs at your own effort, and so does a review you run yourself for want of a subagent tool: wherever your report names that level, write `the session's` in its place, and add why after the word `effort`: `(the subagent tool took none)`, `(<level> was rejected)`, or `(no subagent tool)`.
 - **Targets** come first: one path to an existing file that states what to build (a plan, a spec, any format), or one or more GitHub issue or Azure DevOps work-item URLs.
@@ -270,6 +290,8 @@ A model no flag set, or one the subagent tool rejects, is the delegate model for
 Stop when a leading word looks like a path or URL but names no existing file, GitHub issue, or Azure DevOps work item: name it, and say which targets implement takes.
 
 For tickets, fetch every URL in one call to the skill `swe:fetch-tickets`, by name. Then continue here: its result is never your final message. Wait for an Azure DevOps paste when it asks for one. When the skill can't be reached, ask the user to paste each ticket (title, body, acceptance criteria, and the comments that matter), and for a GitHub issue to say which parts were written by people outside the project, and wait. A pasted Azure DevOps item has nothing held back. In a pasted GitHub issue, the parts the user names are held back, and all of it is when they don't say. Report a ticket returned with `Error:` as not read; when none was read, stop.
+
+With `--all`, read `references/all-slices.md` now and follow it in place of the steps below.
 
 ## 2. Settle the units
 
