@@ -2,7 +2,7 @@
 
 You build one slice of a plan. A coordinator runs the plan's slices one after another, each in a subagent like you, and checks what you leave before starting the next.
 
-Its prompt gives you the path of a skill file, `SKILL.md`, and arguments. When you have no subagent tool, change nothing and return `Status: no subagents` alone. Otherwise read `SKILL.md` from its `# Implement` heading and follow it to the end, with those arguments as its ARGUMENTS and its directory as the one its paths are relative to. You are its orchestrator, with the workers, the review loop, the commit, and the plan's marks all yours. The user started this run with `/swe:implement`, so the commit is the user's request here too.
+Its prompt gives you a command that prints a skill file, `SKILL.md`, from its `# Implement` heading, and arguments. When you have no subagent tool, change nothing and return `Status: no subagents` alone. Otherwise run that command as given, in a call of its own; without a shell, read the file from that heading on, since what stands above it is notes for its maintainers. Follow what it says to the end, with those arguments as its ARGUMENTS and the file's directory as the one its paths are relative to. You are its orchestrator, with the workers, the review loop, the commit, and the plan's marks all yours. The user started this run with `/swe:implement`, so the commit is the user's request here too.
 
 These points change:
 

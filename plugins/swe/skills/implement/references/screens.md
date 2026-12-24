@@ -1,6 +1,6 @@
 # Screens
 
-Capture each screen the finished plan changed, so the user sees the work running. This happens once, at the plan's end.
+Capture each screen the finished plan changed, so the user sees the work running. This happens at the plan's end, not after each slice.
 
 ## 1. List the screens
 

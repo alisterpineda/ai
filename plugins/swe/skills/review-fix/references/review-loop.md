@@ -51,7 +51,7 @@ A review from the second on also lists minor findings under `## Dropped unverifi
 
 When this review led to no fix that is still in the tree, go to *Ask before the loop ends*. Otherwise run the checks for this round's fixes, then the next review. A failure your fixes caused is yours to fix; when a fix still fails the checks after three attempts, undo that fix and mark its finding unfixed.
 
-**The checks for a round's fixes** are the project's checks narrowed to what the fixes changed: the build, typecheck, and lint, the test suite of each project or package a fix changed a file in, and any test the repo's instructions say reads files outside its own area. Leave out the suites of projects and packages no fix touched.
+**The checks for a round's fixes** are the project's checks narrowed to what the fixes changed: the build, typecheck, and lint, the test suite of each project or package a fix changed a file in, and any test the repo's instructions say reads files outside its own area. Leave out the suites of projects and packages no fix touched. They cover the round only when they run after its last edit: after a later edit, however small, such as removing an unused import, run the ones that cover it again.
 
 ## Ask before the loop ends
 

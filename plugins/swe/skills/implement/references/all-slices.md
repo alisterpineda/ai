@@ -21,7 +21,7 @@ Take the slices one at a time, in order. Finish step 3 for a slice before starti
 Record `git rev-parse HEAD`. Start one general-purpose subagent in the foreground, and wait for its result as `SKILL.md` step 3 says for a worker, launch notices included. It does the session's own work, so it runs on your own model at your own effort, and the delegate table doesn't apply: leave the tool's model and effort unset, and name your own model only where the tool would otherwise pick another. Its prompt holds:
 
 - the absolute path of `references/slice-runner.md`, to read first and follow exactly;
-- the absolute path of this skill's `SKILL.md`;
+- the command that prints this skill's instructions without the maintainer notes above them, with the real path filled in: `sed -n '/^# Implement$/,$p' <absolute path of this skill's SKILL.md>`;
 - the repository's absolute path, to work from;
 - the arguments: the worker and review flags this run was given, the plan's absolute path, `slice <n>`, and any other context;
 - the number its first question takes, one after the last question in this conversation.
@@ -46,7 +46,7 @@ When something doesn't fit, stop, and name it. Otherwise tell the user in one li
 
 A stop leaves the tree as it is, uncommitted work included, and starts no further slice.
 
-When every slice was built and the plan's `## Open findings` holds no entry, read `references/screens.md` and follow it, with every slice of this run as its units.
+When every slice was built, read `references/screens.md` and follow it, with every slice of this run as its units. Open findings don't put it off.
 
 Your final message is this template, as plain markdown with no code fence around it. Keep the fixed labels as worded. `SKILL.md` step 7's rules on line ends, lists, and command blocks apply.
 
@@ -76,7 +76,7 @@ Unfixed:
 
 <when the plan's section holds entries: Open findings: <n> in <plan path>>
 
-<when the plan is finished: the Screens block, as `references/screens.md` gives it>
+<when every slice was built: the Screens block, as `references/screens.md` gives it>
 
 <when it committed: Commits: <n>, all after <short sha of `HEAD` when the run started>. Nothing was pushed.>
 
@@ -94,6 +94,8 @@ The lists hold every entry the runners reported under those labels, one bullet e
   ```
   ````
 - When every slice was built and the plan's `## Open findings` holds entries: the `To settle the plan's open findings:` block from `SKILL.md` step 7.
+
+When the user then answers about the open findings, `SKILL.md` step 7's *An answer about the open findings* applies, and you do that pass yourself: the runners are done.
 
 ## One slice only
 

@@ -107,9 +107,16 @@ argument-hint: "[--all] [--worker-model <name>] [--worker-effort <level>] [--rev
 #   recorded as an open finding. A slice's simulator check timed out while
 #   the user was away, the step stayed open, and the findings run started
 #   the simulator again unasked ("wtf is the simulator doing here").
+# - An answer to the report in plain words starts the findings pass because the
+#   first --all run's report asked "should I make the two recommended fixes?",
+#   the user said go ahead, and the session edited nine files outside the
+#   pass: no review, no commit, and two more turns to commit and to clear the
+#   `leave` entries. Accepting the recommendations settles those entries too.
 # - The screens step exists because the user's first turn after every
-#   finished UI plan was "show me screenshots of the changes". It runs once,
-#   at the plan's end, not per slice. It names no browser tool: hosts differ
+#   finished UI plan was "show me screenshots of the changes". It runs at
+#   the plan's end, not per slice. --all captures even with open findings:
+#   its first run skipped the screens over them without saying so, and the
+#   user never saw any. It names no browser tool: hosts differ
 #   (a browser pane, Playwright MCP, playwright-cli, an in-app browser, or
 #   none on a bare CLI), so it uses what the host has and reports `not
 #   captured` without one. How to start and sign in to the app are the
@@ -232,7 +239,9 @@ argument-hint: "[--all] [--worker-model <name>] [--worker-effort <level>] [--rev
 #   word like `findings`, so free text such as "all the CLI parts" can't set
 #   it, and it takes no range: "all" with "only these" contradicts itself.
 # - A runner reads this file by path, since no host lets the model call a
-#   user-only skill by name. That is also why --all is a mode here and not a
+#   user-only skill by name. Its prompt carries a sed command that skips these
+#   notes: told only to start at the heading, 3 of 3 runners read the whole
+#   file, and 2 hit the output limit and read it twice. That is also why --all is a mode here and not a
 #   skill of its own, which could neither call this one nor read its files.
 # - --all needs three levels of subagents: runner, reviewer, and the review's
 #   own. Claude Code allows three by default, so nothing may add a level.
@@ -462,6 +471,8 @@ A command block is its label on a line of its own, then the command alone in a f
   ````
 
 In the `To review it:` command, ` --uncommitted` appears when the index holds staged changes, ` --spec <absolute path>` appears when the source is a file, and ` --slice <n>` when the run built one slice of a plan. `<absolute path>` in a command is the source file's absolute path, however the arguments named it, so the command works when pasted in another directory or worktree.
+
+**An answer about the open findings.** A report that gave the `To settle the plan's open findings:` block may be answered in words instead of with the command, such as "go ahead with the recommended fixes" or "leave those". That answer starts the findings pass: read `references/findings-pass.md` and follow it from there to its report, with its review and its commit. It continues the run the user started with `/swe:implement`, so the commit is still their request. Don't make the fixes outside the pass.
 
 ## 8. Update the plan
 
