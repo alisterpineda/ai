@@ -248,7 +248,7 @@ Review again when this review fixed anything. Stop when a review fixes nothing, 
 
 ## 7. Report
 
-Your final message is this template, sent as plain markdown with no code fence around it. Keep the wording of its first three lines, the `Review model:` and `Findings per review:` lines, the `Cautious readings:`, `Decided for you:` and `Unfixed:` lines, and the `To build it:` block, filling in the values; word the rest yourself.
+Your final message is this template, sent as plain markdown with no code fence around it. Keep the wording of its first three lines, the `Review model:` and `Findings per review:` lines, the `Slices:` list, the `Cautious readings:`, `Decided for you:` and `Unfixed:` lines, and the `To build it:` block, filling in the values; word the rest yourself.
 
 ````
 Plan: <path>
@@ -256,6 +256,9 @@ Plan: <path>
 Review: <n> reviews[, inline], <clean | stopped at the limit>; <n> findings fixed, <n> rejected, <n> unfixed.
 <when a subagent ran a review: Review model: <review model>, <review effort> effort>
 Findings per review: <the number each review reported, in order, comma-separated>
+
+Slices:
+- Slice <n> of <total>: <name>, <n> steps
 
 <anything else the user needs to know, in a sentence or two, when there is anything>
 
@@ -277,5 +280,6 @@ To build it:
 - End each line from `Plan:` through `Findings per review:` with two spaces, markdown's hard line break: without it, a host that renders markdown joins those lines into one paragraph.
 - The loop ended `clean` when the last review led to no fix, and `stopped at the limit` when review 5 still led to one.
 - `<path>` is the plan's path relative to the current directory, or the absolute path when the plan sits outside it. `<absolute path>` is always the plan's absolute path, so the command works when pasted in another directory or worktree.
+- `Slices:` lists every slice in the plan's order. Leave it out when the plan has none.
 - List every cautious reading, in the plan's order and without bold labels. Leave out `Cautious readings:`, `Decided for you:`, or `Unfixed:`, with its bullets, when there are none.
 - The report ends on the `To build it:` block: the label on a line of its own, then the command alone in a fenced block with no language, so the user copies it whole. Nothing follows the closing fence. The command ends with ` slice 1` only when the plan has slices.

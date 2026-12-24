@@ -127,7 +127,7 @@ Settle the snapshot first: in a session scratchpad, keep it and name it in the h
 ```
 # Code review: <target as resolved>
 
-Axes: Correctness, Standards, Spec (<spec path, or the ticket URL it was fetched from>[, slice <n>] | skipped: no --spec).
+Axes: Correctness, Standards, Spec (<spec path, or the ticket URL it was fetched from>[, slice <n>[ of <total>]] | skipped: no --spec).
 Standards sources: <the Standards reviewer's Sources line>.
 Intent: <N commit messages | none: <scope> have no commit messages>.
 Reviewers: <the model reviewers and verifiers ran on>, <the level they ran at | the session's> effort.
@@ -170,6 +170,7 @@ Snapshot: <path>
 
 - A confirmed finding appears once, in the first section that owns it: Spec (unmet criterion, scope creep), then Correctness, then Standards. Every other axis that confirmed a claim on it gets `- See <ID>: <title>.`
 - Use the verifier's corrected location and severity; a corrected severity adds *(severity corrected from X)* to the title. A smell keeps its `Possible <smell>: …` title.
+- ` of <total>` comes from the Spec reviewer's slice line. Leave it out when that line gives no total.
 - Leave out Spec when it was skipped. Within a section, order and number findings by severity, critical first. An empty section says `No confirmed findings.`
 - `<N>` counts `###` findings, pointers excluded; `<M>` counts rejected entries.
 - `## Dropped unverified` appears only in a serious-only review, with `- None.` when nothing was set aside. Its entries have no ID and count toward neither `<N>` nor `<M>`.

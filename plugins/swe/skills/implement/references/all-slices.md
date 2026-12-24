@@ -12,13 +12,21 @@ Take these in order. A stop changes nothing, and its message gives the reason.
 4. **The tree can take commits.** `HEAD` is on a branch, with no merge, rebase, cherry-pick, or revert under way, and the tree is **clean**: `git status --porcelain -uall`, run from the repository's root, lists nothing except the plan's own file. Otherwise stop and list the files or name the state.
 5. **You have a subagent tool.** Without one, build the first of these slices alone, as *One slice only* says.
 
-Then tell the user, in one message, which slices the run will build.
+Then write the user this message, before the call that starts the first runner:
+
+```
+The plan has <total> slices, <n> already built. This run builds:
+
+- Slice <n> of <total>: <name>
+```
+
+Every message that names a slice gives its number and the plan's total, as in `slice 2 of 3`. `<total>` counts every slice in the plan, the built ones included.
 
 ## 2. Run each slice
 
 Take the slices one at a time, in order. Finish step 3 for a slice before starting the next.
 
-Record `git rev-parse HEAD`. Start one general-purpose subagent in the foreground, and wait for its result as `SKILL.md` step 3 says for a worker, launch notices included. It does the session's own work, so it runs on your own model at your own effort, and the delegate table doesn't apply: leave the tool's model and effort unset, and name your own model only where the tool would otherwise pick another. Its prompt holds:
+Record `git rev-parse HEAD`. Write the user this line, before the call that starts the runner: `Building slice <n> of <total>: <name>`. Then start one general-purpose subagent in the foreground, and wait for its result as `SKILL.md` step 3 says for a worker, launch notices included. It does the session's own work, so it runs on your own model at your own effort, and the delegate table doesn't apply: leave the tool's model and effort unset, and name your own model only where the tool would otherwise pick another. Its prompt holds:
 
 - the absolute path of `references/slice-runner.md`, to read first and follow exactly;
 - the command that prints this skill's instructions without the maintainer notes above them, with the real path filled in: `sed -n '/^# Implement$/,$p' <absolute path of this skill's SKILL.md>`;
@@ -28,7 +36,7 @@ Record `git rev-parse HEAD`. Start one general-purpose subagent in the foregroun
 
 The runner's result opens with a `Status:` line:
 
-- **`question`**: send the user its questions as written, and wait. Then continue the same runner with the user's answers, word for word. Where the host can't continue it, start a fresh runner whose prompt also holds everything the first one returned and the answers. Its next result is handled the same way.
+- **`question`**: send the user its questions as written, under a line that names the slice they come from, and wait. Then continue the same runner with the user's answers, word for word. Where the host can't continue it, start a fresh runner whose prompt also holds everything the first one returned and the answers. Its next result is handled the same way.
 - **`no subagents`**: on the first slice, go to *One slice only*. On a later one, stop.
 - **`committed`** or **`nothing to change`**: go to step 3.
 - **`stopped`**, any other result, or a runner that failed: stop.
@@ -40,7 +48,7 @@ A runner's status is a claim. Check it:
 - **`committed`**: `HEAD` has moved from the commit you recorded to the one the runner reported, every step of the slice is marked `Done:` in the plan, and the tree is clean as in step 1. When all that is missing is the mark of a step whose check the runner reported as passed, add it as `SKILL.md` step 8 says.
 - **`nothing to change`**: `HEAD` hasn't moved, and the tree is clean. Its steps may stay unmarked.
 
-When something doesn't fit, stop, and name it. Otherwise tell the user in one line that the slice is done, with its commit, and take the next slice.
+When something doesn't fit, stop, and name it. Otherwise tell the user in one line that slice `<n> of <total>` is done, with its commit, and take the next slice.
 
 ## 4. Finish
 
@@ -51,13 +59,13 @@ When every slice was built, read `references/screens.md` and follow it, with eve
 Your final message is this template, as plain markdown with no code fence around it. Keep the fixed labels as worded. `SKILL.md` step 7's rules on line ends, lists, and command blocks apply.
 
 ````
-Built: <n> of <n> slices from <plan path>
+Built: <n> of <n> slices from <plan path>[, <n> built before this run]
 
 | Slice | Result | Review | Open findings |
 |---|---|---|---|
-| <n>. <name> | <short sha> <title> / nothing to change / stopped / not started | <the runner's `Review:` line, up to its first semicolon> | <n> |
+| <n> of <total>: <name> | <short sha> <title> / nothing to change / stopped / not started | <the runner's `Review:` line, up to its first semicolon> | <n> |
 
-<when the run stopped: Stopped at slice <n>: <why, what was tried, and the files left uncommitted>>
+<when the run stopped: Stopped at slice <n> of <total>: <why, what was tried, and the files left uncommitted>>
 
 Cautious readings:
 - Slice <n>: <the reading>
@@ -83,7 +91,7 @@ Unfixed:
 <the command blocks that apply, below>
 ````
 
-The lists hold every entry the runners reported under those labels, one bullet each. Command blocks, in this order:
+The `Built:` line counts this run's slices alone. The lists hold every entry the runners reported under those labels, one bullet each. Command blocks, in this order:
 
 - When the run stopped with slices left:
 

@@ -112,7 +112,7 @@ Invoke the skill `swe:commit-message`, by name, with every file in the starting 
 Your final message is this template, sent as plain markdown with no code fence around it. Keep its first line and the `Review:` line as worded, filling in the values; word the rest yourself.
 
 ````
-Reviewed: <n> files of uncommitted changes[ against <spec path>[, slice <n>]]
+Reviewed: <n> files of uncommitted changes[ against <spec path>[, slice <n>[ of <total>]]]
 
 Already failing:
 - <each check that was already failing, with its command>
@@ -127,4 +127,5 @@ Already failing:
 ````
 
 - End each line that another line follows directly with two spaces, markdown's hard line break, apart from table rows and list bullets: without it, a host that renders markdown joins those lines into one paragraph.
+- `<total>` counts every slice the `--spec` file has. Leave ` of <total>` out when the file has no such slice.
 - Each list is its label and then one bullet per entry, with a blank line before the label and after the last bullet: without it, a markdown host reads the next line as part of the bullet above. Leave out a list, label included, when it has no entries.

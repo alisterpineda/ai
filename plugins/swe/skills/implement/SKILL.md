@@ -121,6 +121,9 @@ argument-hint: "[--all] [--worker-model <name>] [--worker-effort <level>] [--rev
 #   none on a bare CLI), so it uses what the host has and reports `not
 #   captured` without one. How to start and sign in to the app are the
 #   repo's facts, read from its instructions, never kept in the skill.
+# - A slice is shown with the plan's total (`slice 2 of 3`), at the start and
+#   in the report, so the user sees how far along the plan is without opening
+#   it. Commands keep the bare number: it is an argument.
 # - Groups run one at a time in the one working tree. No parallel workers and
 #   no worktrees: in measured runs nearly every unit shared a file with an
 #   earlier one, and a worktree's setup costs more than a 2 to 5 minute unit.
@@ -309,7 +312,7 @@ With `--all`, read `references/all-slices.md` now and follow it in place of the 
 A unit is one piece of work small enough to build and check in one go.
 
 - **A plan's open findings**, when the source is a plan with numbered steps and the context asks for its open findings and names no slice or step: read `references/findings-pass.md` and follow it from here to the report. A context that also names a slice or steps builds those alone: list that with the cautious readings.
-- **Any other plan with numbered steps**: each step not marked `Done:` is a unit, in the plan's order, as written. Entries under its `## Open findings` are not units here. When the plan has slices and the context names none, build the first slice with an unfinished step and stop there. A slice's steps are the ones under its heading, or the ones tagged with its number. A step is marked only once its work is committed (step 8), so an unmarked step's work may already be in the tree or in a commit. Don't rebuild that work: run step 4 on what is there and build only what is missing. When it passes and is already committed, mark the step as step 8 says.
+- **Any other plan with numbered steps**: each step not marked `Done:` is a unit, in the plan's order, as written. Entries under its `## Open findings` are not units here. When the plan has slices and the context names none, build the first slice with an unfinished step and stop there. When the run builds one slice, tell the user before building, on a line of its own: `Building slice <n> of <total>: <name>`. Here and in the report, `<total>` counts every slice in the plan, the built ones included. A slice's steps are the ones under its heading, or the ones tagged with its number. A step is marked only once its work is committed (step 8), so an unmarked step's work may already be in the tree or in a commit. Don't rebuild that work: run step 4 on what is there and build only what is missing. When it passes and is already committed, mark the step as step 8 says.
 - **Anything else**: read the code the work lands in, then list the units in a message before building: numbered, in build order, each with what it does, the files it touches, and the check that shows it done. Each unit builds only on code that exists or an earlier unit makes. Write no plan file.
 
 **Group the units.** A group is a run of consecutive units that one worker builds. Take the units in order: a unit joins the current group when it names a file the group's units already name, or a file in the same directory as one, and otherwise starts the next group. A unit is a group of its own when it is large (it adds a new component, or names a long list of files), or when you will build it yourself as step 3 says. A group holds at most 4 units.
@@ -406,7 +409,7 @@ When the source is a plan with numbered steps, update it as step 8 says before t
 Your final message is this template, sent as plain markdown with no code fence around it. Keep its first two lines, the `Review:`, `Open findings:` and `Commit:` lines, and the command blocks as worded, filling in the values; word the rest yourself.
 
 ````
-Built: <n> of <n> units from <source path, ticket refs, or the conversation>[, slice <n>]
+Built: <n> of <n> units from <source path, ticket refs, or the conversation>[, slice <n> of <total>]
 Workers: <n> workers built <n> units on <worker model> at <worker effort> effort, <n> units built by the session, <n> taken over | no workers, the session built every unit | no subagent tool, the session built every unit
 
 | Unit | Group | Built by | Check |

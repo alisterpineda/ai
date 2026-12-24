@@ -36,7 +36,7 @@ Your final message is only this:
 | AC2 | <quoted> | unmet (partial) | see finding |
 | AC3 | <quoted> | unverifiable | <what would settle it> |
 
-Not in slice <n>: <the other criteria's numbers; any the diff already delivers marked "(delivered early)">   ← only with a slice the spec has
+Slice <n> of <the number of slices the spec has>. Not in slice <n>: <the other criteria's numbers; any the diff already delivers marked "(delivered early)">   ← only with a slice the spec has
 Slice <n>: not found in the spec; reviewed against every criterion.   ← only with a slice the spec doesn't have
 
 ### [CRITICAL|MAJOR|MINOR] <short title>
