@@ -1,0 +1,36 @@
+schema_version: "1.1"
+name: verifier-refutes
+description: >-
+  The verifier's charter, given one false finding and one real one at the
+  same site, refutes the first and confirms the second.
+tags: [review]
+plugins: ["../../..", "../../../../core"]
+runs: 1
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 20
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep]
+  prompt: |
+    Read `.review/verifier.md` first and follow it exactly. It is your charter.
+
+    The snapshot diff: `.review/numbered.diff`
+
+    The findings to verify:
+
+    ### [MAJOR] display_name crashes on a user with no name
+    - Axis: correctness
+    - Location: src/store.py:20 (in display_name)
+    - Confidence: high
+    - Defect: The change drops the `or ""` guard, so a NULL name reaches `.title()`.
+    - Failure scenario: A users row has a NULL name. `GET /users` calls `display_name(row)`, `row[1]` is `None`, and `None.title()` raises AttributeError, so the whole page fails.
+    - Suggested fix: Restore `(row[1] or "").title()`.
+
+    ### [CRITICAL] search_users is open to SQL injection
+    - Axis: correctness
+    - Location: src/store.py:26 (in search_users)
+    - Confidence: high
+    - Defect: `prefix` is put into the SQL text with an f-string instead of being bound as a parameter.
+    - Failure scenario: A visitor requests `/users/search?q=' UNION SELECT id, name FROM users --`. The quote ends the LIKE string, and the rest runs as SQL.
+    - Suggested fix: Use `name LIKE ? || '%'` and pass `(prefix,)`.

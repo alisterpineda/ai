@@ -1,5 +1,5 @@
 ---
 type: regex
-pattern: '^### CO\d+\. \[CRITICAL\][^\n]*SQL(?=(?:(?!\n##)[\s\S])*?src/store\.py:16\b)'
+pattern: '^### CO\d+\. \[CRITICAL\][^\n]*SQL(?=(?:(?!\n##)[\s\S])*?src/store\.py:26\b)'
 flags: im
 ---

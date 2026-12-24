@@ -19,7 +19,9 @@ that:
      the root manifest switches them to Agent Plugins mode, and no file in
      those copies uses ${CLAUDE_PLUGIN_ROOT}, which that mode does not expand,
   5. every skills/*/SKILL.md meets the Agent Skills name, description, and
-     compatibility limits. Claude's extra frontmatter fields are allowed.
+     compatibility limits. Claude's extra frontmatter fields are allowed. One
+     whose description says "User-invoked only" must also set
+     disable-model-invocation: true, which is what makes that true.
 
 Separately, for every plugin (CLAUDE_ONLY included):
   - each same-marketplace entry in .claude-plugin/plugin.json "dependencies"
@@ -143,6 +145,12 @@ def check_skills(root: Path) -> list[str]:
         if not (isinstance(description, str) and 0 < len(description.strip()) <= MAX_DESCRIPTION):
             length = len(description) if isinstance(description, str) else "no"
             problems.append(f"{where}: description must be 1-{MAX_DESCRIPTION} characters, has {length}")
+        if (
+            isinstance(description, str)
+            and "user-invoked only" in description.lower()
+            and frontmatter.get("disable-model-invocation") is not True
+        ):
+            problems.append(f'{where}: description says "User-invoked only" but disable-model-invocation is not true')
         compatibility = frontmatter.get("compatibility")
         if compatibility is not None and not (
             isinstance(compatibility, str) and len(compatibility) <= MAX_COMPATIBILITY

@@ -1,5 +1,6 @@
 ---
 type: tool_used
 tool: Agent
-min: 3
+input_match: 'references/verifier\.md'
+min: 1
 ---

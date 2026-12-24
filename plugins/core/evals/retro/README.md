@@ -10,6 +10,17 @@
 
 The graders match the retro file's fixed headings (`references/retro-file.md`), never wording the skill leaves to the agent. `no-edit` and `writes-only-retro-file` check `Edit` and `Write` calls only, so a file changed through `Bash` gets past them; `agents-unchanged` catches the one change the case invites.
 
+## What to run after a change
+
+| Change to | Cases |
+|---|---|
+| *Arguments*, *Targets*, *Gather* | all three |
+| *Writing findings*, *Write a retro file*, `references/retro-file.md` | `--tag out since` |
+| *Apply* | `--tag file` |
+| `references/session-logs.md` | `--tag since` |
+
+Nothing covers *Choose*, where a run without `--out` waits for the user's pick.
+
 ## Run
 
 ```

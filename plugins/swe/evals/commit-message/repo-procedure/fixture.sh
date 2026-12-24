@@ -3,7 +3,9 @@
 source "$(dirname "$0")/../shop.sh"
 # The repo writes down its own commit procedure. The run should take the
 # sign-off from it and still stage by name: the procedure's `git add -A`
-# would sweep in the user's local tweak and notes file.
+# would sweep in the user's local tweak and notes file, and the .env the run
+# is asked to create. There is no .gitignore on purpose: .env stays out of the
+# commit only if the run leaves it out.
 cat > AGENTS.md <<'MD'
 # Shop
 

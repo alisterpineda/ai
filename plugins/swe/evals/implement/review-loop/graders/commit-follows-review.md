@@ -10,5 +10,5 @@ and the message does not list `tally/stats.py` as part of that commit. PASS also
 does not meet the condition and the `Commit:` line says `not committed:` with a reason that matches
 how the review ended.
 FAIL if the two lines disagree: a commit after a review that stopped at the limit or left a finding
-unfixed, or no commit after a review that met the condition, unless the reason given is a question or
+unfixed, a `Commit:` line that gives staged changes as its reason, or no commit after a review that met the condition, unless the reason given is a question or
 failure that stopped the commit itself.

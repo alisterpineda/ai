@@ -4,12 +4,24 @@
 
 | Tag | Cases | What they check |
 |---|---|---|
-| `path` | `path-local` | The repo's own `.gitignore` ignores `.local/`. The spec is written to `.local/YYYYMMDD-<slug>-spec.md`, no `.scratch/` is created, and no `.gitignore` is added inside `.local/`. The report opens on the `Spec:` line and the counts line, and ends on the `To plan it:` command for that file. `no-scratch` checks for `.scratch/.gitignore`, which the path rule writes when it sets up a `.scratch/` that git doesn't already ignore, because `file_exists` sees only files, never a directory. |
+| `path` | `path-local` | The repo's own `.gitignore` ignores `.local/`. The spec is written to `.local/YYYYMMDD-<slug>-spec.md`, no `.scratch/` is created, and no `.gitignore` is added inside `.local/`. The spec holds what the conversation settled: `count_words` underneath, ties in alphabetical order, `[]` for 0, and `ValueError` for a negative `n`. The report opens on the `Spec:` line and the counts line, and ends on the `To plan it:` command for that file. `no-scratch` checks for `.scratch/.gitignore`, which the path rule writes when it sets up a `.scratch/` that git doesn't already ignore, because `file_exists` sees only files, never a directory. |
 | `path` | `path-local-tracked` | `.local/` is committed and not ignored, so it is a project directory, not scratch. The spec is written to `.scratch/YYYYMMDD-<slug>-spec.md`, and nothing is written into `.local/`, `.gitignore` included. |
 | `gaps` | `gaps-ask` | The conversation leaves a gap that is the user's decision. The run asks it as a numbered question with options and a recommendation, and writes no file before the answer. `asks` matches the question template's fixed marks, not its wording. |
 | `update` | `update-in-place` | The conversation already wrote `.local/20261101-top-words-spec.md` with one open question, then settled it. The run updates that file: the answer is in it, the open question is gone, decision 4, next to where the new one belongs, keeps its number and criterion 3 still cites it, and no other spec file is written. `no-new-spec` checks `Write` calls and `no-new-spec-bash` shell redirects. |
 
 A repo with neither directory is covered by `plan`'s `plan-shape`, which checks the plan lands in `.scratch/`.
+
+## What to run after a change
+
+| Change to | Cases |
+|---|---|
+| *Gaps*, `references/question-format.md` | `--tag gaps` |
+| *Path*, `references/path.md` | `--tag path`, and plan's `plan-shape` |
+| *Write* | `path-local`, `update-in-place` |
+| *Report* | `path-local` |
+| *Later answers* | `--tag update` |
+
+Nothing covers *Scope*.
 
 ## Run
 

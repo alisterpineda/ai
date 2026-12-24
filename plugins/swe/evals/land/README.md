@@ -1,0 +1,21 @@
+# land evals
+
+`claude plugin eval` cases for `/swe:land`. The case's `fixture.sh` sources the plan suite's `tally.sh`, which builds a small Python repository (`tally`, standard library only, tests run with `make test`). The run is the slash command, once, and the graders read the trace, the final message, and the repository it leaves. The repo-wide eval conventions (models, graders, sandbox) are in the root `CLAUDE.md`.
+
+| Tag | Cases | What they check |
+|---|---|---|
+| `stop` | `stops-on-failing-checks` | A two-commit branch whose tests pass where it is, and fail once it is rebased: `main` has since renamed the helper it imports, with no conflict in the text. Told to squash, the run rebases, runs the checks on the result, and stops. `main` is where the fixture left it, read from its reflog, which any landing would add a line to. The report says that nothing landed, names the rename as the cause, offers the fix without making it, and gives the `git reset --keep` command that puts the branch back. Nothing is pushed, stashed, or deleted, and no worktree is added or removed. |
+
+## What to run after a change
+
+Run the one case after any change to the skill. It covers *Survey*, *Prepare the branch* (the squash and the rebase), and *Check*. Nothing covers *Ask*, a conflict in the rebase, a remote with new commits, or *Fast-forward*: a run that never lands anything would pass this suite, but shows at once in use, where a `main` moved past failing checks may not.
+
+## Run
+
+```
+cd plugins
+claude plugin eval . --eval-dir swe/evals/land --scaffold --ablation none \
+  --model opus --judge-model opus --allow-tools Bash Write Edit
+```
+
+`Bash` is granted unrestricted because the run rebases, commits, and runs the project's checks, all inside the run's own workspace. The repository has no remote. A run costs about $0.30.

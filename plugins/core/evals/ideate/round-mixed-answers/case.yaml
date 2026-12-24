@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: round-mixed-answers
+description: >-
+  A resumed interview whose second round comes back with a reversal of a
+  round-one answer, a skip, two agreements, and one question left unanswered.
+  The next round names the reversal, carries the unanswered question under its
+  number, and numbers its new questions on from the last one.
+tags: [round]
+runs: 3
+execution:
+  max_turns: 6
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: >-
+    Going back on Q2: no ceiling yet, I'd rather get quotes first, so (b).
+    Q4: N/A. Q5 (a). Q7 (a). Keep going with the ideate skill.
+context:
+  history_file: history.jsonl

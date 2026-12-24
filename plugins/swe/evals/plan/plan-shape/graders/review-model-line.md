@@ -1,5 +1,5 @@
 ---
 type: regex
-pattern: '^Review: [^\n]*\n(Review model: [^\n]+, medium effort[ \t]*$|(?!Review model:))'
+pattern: '^Review: [^\n]*\nReview model: [^\n]+, medium effort[ \t]*$'
 flags: m
 ---
