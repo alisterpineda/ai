@@ -397,10 +397,11 @@ Commit the run's work when all of these hold. Otherwise skip this step, and name
 - step 5's review ran and ended `clean` or `nothing left to fix`, with no finding left unfixed;
 - the run changed at least one file;
 - no file the run changed is in the starting changes, since staging it would take the user's earlier edits into the commit;
+- no file the run changed is one of the rewritten files, which a review named as `Rewritten by a build:`, since staging it would take the build's rewrite into the commit;
 - the starting index is empty, since a commit would take what the user staged along;
 - `HEAD` is on a branch, with no merge, rebase, cherry-pick, or revert under way.
 
-The commit is one commit holding every file the run created, changed, or deleted, and nothing else. Files in the starting changes stay as they were, uncommitted and unstaged. Invoke the skill `swe:commit-message`, by name, with those files as its scope and the work as one concern, and follow it. Then continue here: its result is never your final message. When the skill can't be reached, stage those files by name with `git add <path>` and commit them yourself, by the repo's own commit skill or written procedure when it has one, else with a message in the format the repo's instructions or recent history set, that says what the work does and carries none of the source's labels.
+The commit is one commit holding every file the run created, changed, or deleted, and nothing else. Files in the starting changes stay as they were, uncommitted and unstaged, and so do the rewritten files, which are never restored either. Invoke the skill `swe:commit-message`, by name, with those files as its scope and the work as one concern, and follow it. Then continue here: its result is never your final message. When the skill can't be reached, stage those files by name with `git add <path>` and commit them yourself, by the repo's own commit skill or written procedure when it has one, else with a message in the format the repo's instructions or recent history set, that says what the work does and carries none of the source's labels.
 
 Never push, amend, or pass `--no-verify`. When a hook rejects the commit, fix what it names and commit again, once. When no commit results, because the skill stopped to ask or the hook rejected the second try, unstage what was staged for it with `git restore --staged <path>`, and give the question or the failure on the `Commit:` line.
 
@@ -438,9 +439,10 @@ Not run:
 
 <when the plan is finished: the Screens block, as `references/screens.md` gives it>
 
-Commit: <short sha> <title> | not committed: <--no-commit | the review was skipped | the review ended <how> | <n> findings unfixed | nothing changed | <file> held changes from before the run | <file> was staged before the run | <the state `HEAD` is in> | <the question or failure that stopped the commit>>
+Commit: <short sha> <title> | not committed: <--no-commit | the review was skipped | the review ended <how> | <n> findings unfixed | nothing changed | <file> held changes from before the run | <file> was rewritten by a build during the review | <file> was staged before the run | <the state `HEAD` is in> | <the question or failure that stopped the commit>>
 <when it committed: Nothing was pushed. Undo it with `git reset HEAD~1`, which keeps the changes in the tree.>
 <when it committed and starting changes remain: Still uncommitted, as before the run: <files>>
+<when it committed and rewritten files remain: Still uncommitted, rewritten by a build during the review: <files>>
 <when it committed and the source is a plan with steps: the steps marked `Done:`>
 <when it did not commit: Everything is uncommitted and unstaged[, apart from <the renames the run made with `git mv`>][ and what was staged before the run].>
 <when it did not commit and the source is a plan with steps: The plan's steps are still unmarked. Commit this work in this conversation and I'll mark the ones that passed `Done:` with the commit.>

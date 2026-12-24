@@ -1,7 +1,7 @@
 ---
 # ── Portable (agentskills.io spec) ──
 name: code-review
-description: "Review a diff for bugs, the repo's written standards, and spec conformance, with every finding verified before the report. Report-only; with no target, reviews staged changes, else all uncommitted ones."
+description: "Review a diff for bugs, the repo's written standards, and spec conformance, with every finding verified before the report. Report-only; with no target, reviews staged changes, else all uncommitted ones. --observe also runs the project and judges its output; typing it is consent to run the code under review."
 compatibility: "Needs the skill swe:code-review-core, called by name. On Claude Code, context: fork runs the review in a background subagent and the report arrives as a notification. Hosts that ignore it, such as the Copilot harness, load this skill into the conversation, where it hands the review to one foreground subagent, or runs it there when it has no subagent tool. Hosts that ignore disable-model-invocation lose the user-only invocation guarantee."
 
 # ── Non-spec extensions ──
@@ -9,7 +9,7 @@ compatibility: "Needs the skill swe:code-review-core, called by name. On Claude 
 # context: fork + background: true run this body in a background subagent, so
 # the conversation stays usable during the review.
 disable-model-invocation: true
-argument-hint: "[--spec <spec, plan, or ticket URL>] [--slice <n>] [--model <name>] [--effort <level>] [--serious-only] [--uncommitted | target]"
+argument-hint: "[--spec <spec, plan, or ticket URL>] [--slice <n>] [--model <name>] [--effort <level>] [--serious-only] [--observe] [--uncommitted | target]"
 context: fork
 background: true
 

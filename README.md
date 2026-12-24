@@ -61,7 +61,7 @@ The spec is optional: **plan** can work straight from what the interview agreed.
 | `/swe:implement` | Builds a plan or spec, reviews the result, and commits it. A plan with slices is built one slice per run, or all of them one after another with `--all`. It records what the review left open in the plan, each with a recommendation, and `/swe:implement <plan> findings` settles them. |
 | `/swe:review-fix` | Runs the same review-and-fix loop on work built another way, such as a prototype. |
 | `/swe:diagnose` | Finds a bug's root cause and offers a hand-off to `plan`. |
-| `/swe:code-review` | Reviews a diff, branch, or commit and reports verified findings. |
+| `/swe:code-review` | Reviews a diff, branch, or commit and reports verified findings. With `--observe`, it can also run the project and look at the result. |
 | `/swe:land` | Lands a branch on local `main` without a pull request, once the checks pass. It never pushes. |
 | `commit-message` | Stages only the task's files and writes the commit message. |
 | `pr-writeup` | Writes a PR title and description for pasting. |

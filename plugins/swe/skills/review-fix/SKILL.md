@@ -103,9 +103,10 @@ Read `references/review-loop.md` and follow it. A review's report is never your 
 Skip this step when the user didn't ask for a commit. Otherwise commit the work when all of these hold, and else name the first that fails on the report's `Commit:` line:
 
 - a review ran and the loop ended `clean` or `nothing left to fix`, with no finding left unfixed;
+- no file of the work, one a fix changed included, is one of the rewritten files, which a review named as `Rewritten by a build:`: the reason is then `<file> was rewritten by a build during the review`;
 - `HEAD` is on a branch, with no merge, rebase, cherry-pick, or revert under way.
 
-Invoke the skill `swe:commit-message`, by name, with every file in the starting changes and every file a fix created, changed, or deleted as its scope, and follow it. Then continue here: its result is never your final message. When it stops to ask, the question goes on the `Commit:` line. When the skill can't be reached, don't commit: the `Commit:` line says so.
+Invoke the skill `swe:commit-message`, by name, with every file in the starting changes and every file a fix created, changed, or deleted as its scope, and follow it. The rewritten files stay out of the commit, and are never restored. Then continue here: its result is never your final message. When it stops to ask, the question goes on the `Commit:` line. When the skill can't be reached, don't commit: the `Commit:` line says so.
 
 ## 5. Report
 
@@ -123,7 +124,8 @@ Already failing:
 <when the user asked for a commit: Commit: <short sha> <title>, one per commit | not committed: <why>>
 <when it committed: Nothing was pushed.>
 <when it did not commit: Nothing was staged or committed[, apart from <the renames the run made with `git mv`>].>
-<when the user didn't ask for a commit: Ready to commit: yes | no: <n> findings unfixed | no: the review did not run>
+<when the user didn't ask for a commit: Ready to commit: yes | no: <n> findings unfixed | no: the review did not run | no: <file> was rewritten by a build during the review>
+<when rewritten files are in the tree: Rewritten by a build during the review, and not part of the work: <files>>
 ````
 
 - End each line that another line follows directly with two spaces, markdown's hard line break, apart from table rows and list bullets: without it, a host that renders markdown joins those lines into one paragraph.

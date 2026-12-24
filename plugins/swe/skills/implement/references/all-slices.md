@@ -48,6 +48,8 @@ A runner's status is a claim. Check it:
 - **`committed`**: `HEAD` has moved from the commit you recorded to the one the runner reported, every step of the slice is marked `Done:` in the plan, and the tree is clean as in step 1. When all that is missing is the mark of a step whose check the runner reported as passed, add it as `SKILL.md` step 8 says.
 - **`nothing to change`**: `HEAD` hasn't moved, and the tree is clean. Its steps may stay unmarked.
 
+The tree also counts as clean, here and when the next slice starts, when all it holds is files that a runner of this run, this slice's or an earlier one's, named as rewritten by a build during the review. Keep those paths across the slices: they are never restored, and a later runner may not name them again.
+
 When something doesn't fit, stop, and name it. Otherwise tell the user in one line that slice `<n> of <total>` is done, with its commit, and take the next slice.
 
 ## 4. Finish

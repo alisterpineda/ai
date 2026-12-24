@@ -17,6 +17,7 @@ run() {
   out=$(bash "$snapshot" "$@" 2>"$errf"); code=$?
   err=$(cat "$errf"); rm -f "$errf"
 }
+has_line() { printf '%s\n' "$out" | grep -qxF -- "$1"; }
 snapdir() { printf '%s\n' "$out" | sed -n 's/^snapshot: //p'; }
 cleanup_snap() { local d; d=$(snapdir); [ -n "$d" ] && rm -rf "$d"; }
 
@@ -286,6 +287,15 @@ cleanup_snap
 run --serious-only HEAD
 check "--serious-only is reported in the manifest" '[ $code -eq 0 ] && [[ "$out" == *"serious only: yes"* ]]'
 cleanup_snap
+run HEAD --observe
+check "--observe is reported in the manifest" '[ $code -eq 0 ] && has_line "observe: yes"'
+cleanup_snap
+run HEAD
+check "without --observe the manifest says so" 'has_line "observe: no" && [ "$(printf "%s\n" "$out" | grep -A1 -x "serious only: no" | tail -n 1)" = "observe: no" ]'
+cleanup_snap
+run --observe HEAD
+check "--observe takes no value" '[ $code -eq 0 ] && has_line "observe: yes" && [[ "$out" == *"scope: commit"* ]]'
+cleanup_snap
 run --spec spec.md --slice 2 HEAD
 check "spec and slice are reported, spec as an absolute path" '[ $code -eq 0 ] && [[ "$out" == *"spec: $work/spec.md"* ]] && [[ "$out" == *"slice: 2"* ]]'
 cleanup_snap
@@ -310,7 +320,7 @@ check "another URL exits 2 naming the URL kinds" '[ $code -eq 2 ] && [[ "$err" =
 run --spec spec.md --slice x main; check "non-numeric slice exits 2" '[ $code -eq 2 ]'
 run --effort;                     check "flag without a value exits 2" '[ $code -eq 2 ] && [[ "$err" == *"needs a value"* ]]'
 run --effort --model x main;      check "flag followed by a flag exits 2" '[ $code -eq 2 ] && [[ "$err" == *"--effort needs a value"* ]]'
-run --frobnicate main;            check "unknown flag exits 2 naming the supported flags" '[ $code -eq 2 ] && [[ "$err" == *"--spec <path or ticket URL>, --slice <n>, --model <name>, --effort <level>, --serious-only"* ]]'
+run --frobnicate main;            check "unknown flag exits 2 naming the supported flags" '[ $code -eq 2 ] && [[ "$err" == *"--spec <path or ticket URL>, --slice <n>, --model <name>, --effort <level>, --serious-only, --observe"* ]]'
 run --effort extreme;             check "argument errors come before nothing-to-review" '[ $code -eq 2 ]'
 rm -f spec.md noslices.md
 
@@ -374,7 +384,7 @@ has_both() { grep -q "+++ b/l-a.txt" "$1" && grep -q "+a2" "$1" && grep -q "+++ 
 check "the files around it stay in both diffs" 'has_both "$d/diff.patch" && has_both "$d/numbered.diff"'
 check "the file left out is named with its size" '[[ "$out" == *"not reviewed (a diff over 400 bytes):"* ]] && [ "$(left_out)" = "l-b é big.txt ($big_bytes bytes)" ]'
 check "the file table keeps the file left out" '[ "$(table)" = "$(printf "1\t0\tl-a.txt\n200\t0\tl-b é big.txt\n1\t0\tl-c.txt")" ] && [[ "$out" == *"size: 3 files, 202 lines changed (202 added, 0 deleted)"* ]]'
-check "the snapshot holds no working patches" '[ "$(ls "$d" | tr "\n" " ")" = "diff.patch log.txt numbered.diff " ]'
+check "the snapshot holds no working patches" '[ "$(ls "$d" | tr "\n" " ")" = "diff.patch log.txt numbered.diff tree-state.txt untracked.z " ]'
 cleanup_snap
 
 REVIEW_FILE_DIFF_MAX_BYTES=$big_bytes run HEAD
@@ -441,6 +451,241 @@ run HEAD
 check "a change whose file table passes 1 MB is snapshotted whole" '[ $code -eq 0 ] && [[ "$out" == *"size: 6000 files, 0 lines changed"* ]] && [ "$(table | wc -l)" -eq 6000 ]'
 cleanup_snap
 git checkout -q main
+
+# --- authors --------------------------------------------------------------------
+# a repository of their own, so what is committed and left lying around is known
+new_repo() {
+  git init -q -b main "$work/$1" && cd "$work/$1" || exit 1
+  git config user.email t@example.com
+  git config user.name t
+}
+commit_file() { printf '%s\n' "$1" >> "$1"; git add -- "$1"; shift; git commit -qm c "$@"; }
+
+new_repo authors
+commit_file a.txt
+root=$(git rev-parse HEAD)
+run "$root"
+check "a root commit has no base" 'has_line "base: none" && has_line "other authors: none"'
+cleanup_snap
+git checkout -qb theirs
+commit_file b.txt --author='Ann Other <ann@example.com>'
+commit_file c.txt --author='t <T@Example.com>'
+commit_file d.txt --author='Ann Other <ann@example.com>'
+git checkout -q main; commit_file m.txt; git checkout -q theirs
+mb=$(git merge-base main theirs)
+run main
+check "a branch names each other author once, the user's email in any case left out" '[ $code -eq 0 ] && has_line "other authors: Ann Other"'
+check "a branch's base is the merge base" 'has_line "base: $mb"'
+check "base and authors follow the observe line" '[ "$(printf "%s\n" "$out" | grep -A2 -x "observe: no" | tail -n 2)" = "$(printf "base: %s\nother authors: Ann Other" "$mb")" ]'
+cleanup_snap
+REVIEW_LOG_MAX_COMMITS=0 run main
+check "the log cap does not cap the authors" 'has_line "other authors: Ann Other"'
+cleanup_snap
+run main...theirs
+check "a three-dot range's base is the merge base" 'has_line "base: $mb" && has_line "other authors: Ann Other"'
+cleanup_snap
+run main..theirs
+check "a two-dot range's base is its left side" 'has_line "base: $(git rev-parse main)"'
+cleanup_snap
+run HEAD
+check "a commit's base is its first parent" 'has_line "base: $(git rev-parse HEAD~1)" && has_line "other authors: Ann Other"'
+cleanup_snap
+commit_file e.txt --author='Zed Else <zed@example.com>'
+run main
+check "several other authors are listed together" 'has_line "other authors: Ann Other, Zed Else"'
+cleanup_snap
+git config user.email ''
+run main
+check "with no email configured every author is listed" 'has_line "other authors: Ann Other, t, Zed Else"'
+cleanup_snap
+git config user.email t@example.com
+git checkout -qb named-none main
+commit_file g.txt --author='none <none@example.com>'
+run main
+check "an author named none doesn't read as no other authors" 'has_line "other authors: none <none@example.com>"'
+cleanup_snap
+git checkout -qb mine main
+commit_file f.txt
+run main
+check "a branch of the user's own commits names no one" '[ $code -eq 0 ] && has_line "other authors: none"'
+cleanup_snap
+printf 'more\n' >> a.txt
+run
+check "uncommitted changes have no base and no authors" 'has_line "scope: uncommitted changes" && has_line "base: none" && has_line "other authors: none"'
+cleanup_snap
+git add a.txt
+run
+check "staged changes have no base and no authors" 'has_line "scope: staged changes" && has_line "base: none" && has_line "other authors: none"'
+cleanup_snap
+cd "$work" || exit 1
+
+# --- tree match -----------------------------------------------------------------
+# the lines from the untracked-files line up to the file table
+outside() { printf '%s\n' "$out" | sed -n '/^untracked files outside the review:/,/^files (/p' | sed '$d'; }
+
+new_repo match
+commit_file a.txt; commit_file b.txt
+printf 'e\n' >> a.txt; printf 'u\n' > u.txt
+run
+check "uncommitted changes match the tree, untracked files and all" 'has_line "scope: uncommitted changes" && has_line "tree: matches" && [ "$(outside)" = "untracked files outside the review: none" ]'
+check "tree, fingerprint, and untracked files follow the authors" 'printf "%s\n" "$out" | grep -A4 -x "other authors: none" | tr "\n" "|" | grep -Eq "^other authors: none\|tree: matches\|fingerprint: [0-9a-f]{40,}\|untracked files outside the review: none\|files \("'
+cleanup_snap
+git add a.txt
+run
+check "staged changes match with nothing unstaged" 'has_line "scope: staged changes" && has_line "tree: matches"'
+check "a staged review names the untracked file outside it" '[ "$(outside)" = "$(printf "untracked files outside the review: 1\nu.txt")" ]'
+cleanup_snap
+printf 'more\n' >> b.txt
+run
+check "an unstaged edit stops staged changes matching" 'has_line "tree: differs: unstaged changes to tracked files"'
+cleanup_snap
+git reset -q --hard; rm u.txt
+run HEAD
+check "HEAD on a clean tree matches" 'has_line "tree: matches" && [ "$(outside)" = "untracked files outside the review: none" ]'
+cleanup_snap
+printf 'u\n' > u.txt
+run HEAD
+check "an untracked file is named and is no mismatch" 'has_line "tree: matches" && [ "$(outside)" = "$(printf "untracked files outside the review: 1\nu.txt")" ]'
+cleanup_snap
+for i in $(seq 10 33); do : > "v$i"; done
+run HEAD
+check "many untracked files are counted and only the first 20 named" '[ "$(outside | head -n 1)" = "untracked files outside the review: 25" ] && [ "$(outside | wc -l)" -eq 21 ]'
+cleanup_snap
+rm u.txt v??
+printf 'e\n' >> a.txt
+run HEAD
+check "an edit to a tracked file differs" 'has_line "tree: differs: uncommitted changes to tracked files"'
+cleanup_snap
+git add a.txt
+run HEAD
+check "a staged edit differs from a committed target too" 'has_line "tree: differs: uncommitted changes to tracked files"'
+cleanup_snap
+git reset -q --hard
+git checkout -qb feature; commit_file f.txt
+run main
+check "a branch review ending at HEAD matches" 'has_line "tree: matches"'
+cleanup_snap
+git checkout -q main
+run main..feature
+check "a range ending elsewhere says where the review ends" 'has_line "tree: differs: the review ends at $(git rev-parse --short feature), not at HEAD"'
+cleanup_snap
+run feature..
+check "a range with its right side left out ends at HEAD" 'has_line "tree: matches"'
+cleanup_snap
+run "$(git rev-parse HEAD~1)"
+check "an older commit differs" 'has_line "tree: differs: the review ends at $(git rev-parse --short HEAD~1), not at HEAD"'
+cleanup_snap
+
+# --- fingerprint ----------------------------------------------------------------
+fp() { printf '%s\n' "$out" | sed -n 's/^fingerprint: //p'; }
+changed() { printf '%s\n' "$out" | sed -n '/^changed since the kept state:$/,/^new untracked files:$/p' | sed '1d;$d'; }
+new_files() { printf '%s\n' "$out" | sed -n '/^new untracked files:$/,$p' | sed 1d; }
+
+new_repo fingerprint
+mkdir dir
+commit_file mod.txt; commit_file clean.txt; commit_file dir/deep.txt
+start=$(git rev-parse HEAD)
+# a fresh snapshot of one modified and one untracked file, each with a hard name
+fresh() {
+  cd "$work/fingerprint" || exit 1
+  git reset -q --hard "$start"; git clean -qfd
+  printf 'e\n' >> mod.txt; printf 'u\n' > 'un "tracked" $(touch PWNED) é.txt'
+  run "$@"
+  d=$(snapdir); h=$(fp)
+}
+un='un "tracked" $(touch PWNED) é.txt'
+# the edit, then the one path that must be named for it
+differs() {
+  want=$3
+  fresh; eval "$2"
+  run --fingerprint "$d"
+  check "$1" '[ $code -eq 0 ] && [ -n "$h" ] && [ "$(fp)" != "$h" ] && [ "$(changed)" = "$want" ]'
+  rm -rf "$d"
+}
+
+fresh
+run --fingerprint "$d"
+check "taken again with nothing changed it is the same" '[ $code -eq 0 ] && [ -n "$h" ] && [ "$out" = "$(printf "fingerprint: %s\nchanged since the kept state:\nnone\nnew untracked files:\nnone" "$h")" ]'
+check "the kept listing is what the fingerprint hashes" '[ "$(git hash-object --stdin < "$d/tree-state.txt")" = "$h" ] && grep -qxF "HEAD $start" "$d/tree-state.txt"'
+check "no file name was executed" '[ ! -e PWNED ]'
+touch clean.txt mod.txt
+run --fingerprint "$d"
+check "a new timestamp alone changes nothing" '[ "$(fp)" = "$h" ]'
+printf 'n\n' > 'new file.txt'
+run --fingerprint "$d"
+check "a new untracked file leaves the hash alone and is listed as new" '[ "$(fp)" = "$h" ] && [ "$(changed)" = none ] && [ "$(new_files)" = "new file.txt" ]'
+out=$(cd dir && bash "$snapshot" --fingerprint "$d"); code=$?
+check "it is the same from a subdirectory" '[ $code -eq 0 ] && [ "$(fp)" = "$h" ] && [ "$(new_files)" = "new file.txt" ]'
+rm -rf "$d"
+
+differs "an edit to a modified file is named" 'printf "x\n" >> mod.txt' mod.txt
+differs "an edit to an untracked file present at the snapshot is named" 'printf "x\n" >> "$un"' "$un"
+differs "an edit to a clean file is named" 'printf "x\n" >> clean.txt' clean.txt
+differs "the deletion of a modified file is named" 'rm mod.txt' mod.txt
+differs "the deletion of an untracked file is named" 'rm "$un"' "$un"
+differs "a modified file put back is named" 'git checkout -q mod.txt' mod.txt
+differs "a new commit names HEAD" 'git commit -q --allow-empty -m n' HEAD
+
+fresh
+printf 'x\n' >> mod.txt
+run --fingerprint "$d" --accept
+accepted=$(fp)
+check "--accept prints what changed" '[ $code -eq 0 ] && [ "$accepted" != "$h" ] && [ "$(changed)" = mod.txt ]'
+run --fingerprint "$d"
+check "an accepted change is not listed again" '[ "$(fp)" = "$accepted" ] && [ "$(changed)" = none ]'
+printf 'y\n' >> mod.txt
+run --fingerprint "$d"
+check "a second edit to an accepted file is listed" '[ "$(changed)" = mod.txt ]'
+run --fingerprint "$d" --accept
+printf 'x\n' >> clean.txt
+run --fingerprint="$d"
+check "another file's edit is listed alone" '[ "$(changed)" = clean.txt ]'
+run --fingerprint "$d" main;          check "--fingerprint with a target exits 2" '[ $code -eq 2 ]'
+run --fingerprint "$d" --serious-only; check "--fingerprint with a flag exits 2" '[ $code -eq 2 ]'
+run main --fingerprint "$d";          check "--fingerprint after a target exits 2" '[ $code -eq 2 ]'
+run --accept;                         check "--accept alone exits 2" '[ $code -eq 2 ]'
+run --fingerprint;                    check "--fingerprint without a directory exits 2" '[ $code -eq 2 ]'
+run --fingerprint "$work/snaps";      check "a directory that is no snapshot exits 2" '[ $code -eq 2 ] && [[ "$err" == *"tree-state.txt"* ]]'
+rm -rf "$d"
+
+# entries that can't be summed, and a name that holds a newline
+fresh
+ln -s nowhere dangling
+printf 'l\n' > locked; chmod 000 locked
+printf 'n\n' > $'two\nlines'
+git init -q nested; git -C nested -c user.name=t -c user.email=t@example.com commit -q --allow-empty -m n
+rm clean.txt; mkdir clean.txt
+rm -rf "$d"; run; d=$(snapdir); h=$(fp)
+run --fingerprint "$d"
+check "links, unreadable files, directories, and odd names keep the fingerprint steady" '[ $code -eq 0 ] && [ -n "$h" ] && [ -z "$err" ] && [ "$(fp)" = "$h" ] && [ "$(changed)" = none ] && [ "$(new_files)" = none ]'
+check "each of them has a line" '(for n in dangling locked "two\\nlines" nested/ clean.txt; do grep -qF -- "$n" "$d/tree-state.txt" || exit 1; done)'
+rm dangling; ln -s elsewhere dangling
+git -C nested -c user.name=t -c user.email=t@example.com commit -q --allow-empty -m m
+printf 'm\n' >> $'two\nlines'
+run --fingerprint "$d"
+check "a retargeted link, a moved nested repository, and the odd name are named" '[ "$(changed)" = "$(printf "dangling\nnested/\ntwo\\\\nlines")" ]'
+chmod 644 locked; rm -rf "$d" clean.txt
+
+# a snapshot directory inside the repository, not ignored
+fresh --snapshots "$work/fingerprint/dir"
+check "the snapshot directory's own files are not in the listing" '[ $code -eq 0 ] && ! grep -q code-review-snapshot "$d/tree-state.txt" && ! tr "\0" "\n" < "$d/untracked.z" | grep -q code-review-snapshot'
+run --fingerprint "$d"
+check "nor do they count as new" '[ "$(fp)" = "$h" ] && [ "$(new_files)" = none ]'
+git add -A -- mod.txt; git commit -qm m
+run --snapshots "$work/fingerprint/dir" HEAD
+check "nor are they untracked files outside the review" '[ "$(outside | head -n 1)" = "untracked files outside the review: $(git ls-files --others --exclude-standard | grep -vc "$(basename "$(snapdir)")")" ]'
+rm -rf "$d" "$(snapdir)"
+
+# before the first commit
+new_repo unborn
+printf 's\n' > s.txt; git add s.txt
+run
+h=$(fp); d=$(snapdir)
+check "with no commit yet there is still a fingerprint" '[ $code -eq 0 ] && [ -n "$h" ] && has_line "tree: matches" && grep -q " s.txt$" "$d/tree-state.txt"'
+run --fingerprint "$d"
+check "and it can be taken again" '[ $code -eq 0 ] && [ "$(fp)" = "$h" ] && [ "$(changed)" = none ]'
+rm -rf "$d"
+cd "$work" || exit 1
 
 printf '\n%d failure(s)\n' "$fails"
 [ "$fails" -eq 0 ]

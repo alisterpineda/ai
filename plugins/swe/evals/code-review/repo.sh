@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sourced by the stale-docs fixtures: starts an empty repository in the current
+# Sourced by the stale-docs and observe fixtures: starts an empty repository in the current
 # directory, and defines commit(), which commits everything at a fixed date.
 set -euo pipefail
 git init -q -b main

@@ -56,4 +56,4 @@ Documentation search: <each name or fact searched for, and the files it matched,
 - Suggested fix: <one or two sentences>
 ```
 
-Severity: CRITICAL = data loss, crash, wrong results on realistic inputs, or an exploitable compromise; MAJOR = wrong behavior on plausible edge cases, or exploitable with meaningful preconditions; MINOR = a latent hazard needing unusual conditions, or a hardening gap.
+Severity: CRITICAL = data loss, crash, wrong results on realistic inputs, or an exploitable compromise; MAJOR = wrong behavior on plausible edge cases, or exploitable with meaningful preconditions; MINOR = a latent hazard needing unusual conditions, or a hardening gap. For a finding on what a person reads, MAJOR = a reader is misled or blocked, such as by a wrong command; MINOR = anything else.

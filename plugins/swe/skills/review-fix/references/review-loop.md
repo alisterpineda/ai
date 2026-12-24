@@ -35,7 +35,7 @@ Take each confirmed finding in the report's order and do the first of these that
 1. **The same finding as one you deferred or left unfixed, or one the user chose to leave**: its entry stays as it is.
 2. **The same finding as one you fixed**: the fix didn't hold. Leave the code as it is, and mark the entry unfixed when the finding is serious, noted when it is minor.
 3. **This is the last review the limit allows, and the finding is serious**: mark it unfixed, as found by the last review. A fix made now would reach the tree unreviewed.
-4. **Its site is in a file from the starting changes that is outside the work**: defer it as in the tree before this run, or, for a documentation finding the work caused, as in a file that already held the user's own changes. A file of the work is yours to fix as a whole, the lines that were there at the start included: a finding anywhere in it goes on to the next rule.
+4. **Its site is in a file from the starting changes that is outside the work**: defer it as in the tree before this run, or, for a documentation finding the work caused, as in a file that already held the user's own changes. The same goes for a file that a review of this run names as `Rewritten by a build:` and that the work didn't change: defer the finding as in a file that a build during the review rewrote. A file of the work is yours to fix as a whole, the lines that were there at the start included: a finding anywhere in it goes on to the next rule.
 5. **This is the second review or a later one, and the finding is minor**: note it, with the review that found it, and leave the code as it is. A noted entry seen again as minor stays as it is.
 6. **Its fix needs the user's choice**: defer it, with the choice in one sentence. A fix needs a choice when:
    - the ways to fix it differ in behavior a user could observe, and neither the source nor the code around it settles which;
@@ -68,7 +68,7 @@ When a fix from an answer is still in the tree, run the checks for the fixes the
 
 ## Record for the report
 
-Keep, for the steps that follow in your skill: how many reviews reported, how many findings each one confirmed, and how the loop ended, and each ledger entry with its state, the files a fix changed, and the reason it was deferred, noted, or left unfixed.
+Keep, for the steps that follow in your skill: how many reviews reported, how many findings each one confirmed, and how the loop ended, and each ledger entry with its state, the files a fix changed, and the reason it was deferred, noted, or left unfixed. Keep too the **rewritten files**: each path any review of this run names as `Rewritten by a build:`.
 
 Give each entry that was deferred, noted, or left unfixed a **recommendation**: what you would do about it and why, in one sentence. For an entry that waits on a choice, it names the option you would take. Recommend leaving the code as it is when the defect needs conditions this project doesn't have, or when the fix costs more than the defect does, and then say what would make it worth fixing.
 
@@ -92,7 +92,7 @@ Fixed:
 - <title> (<files the fix changed>): <what changed>
 
 Deferred:
-- <title> (<file:line>): <the defect>. <the choice it waits on | It was in the tree before this run. | The file already held your own changes. | You chose to leave it.> Recommend: <the recommendation>
+- <title> (<file:line>): <the defect>. <the choice it waits on | It was in the tree before this run. | The file already held your own changes. | A build during the review rewrote it. | You chose to leave it.> Recommend: <the recommendation>
 
 Noted:
 - <title> (<file:line>): <the defect>. <Minor, found by review <n>. | The fix didn't hold. | The fix may not have held: review <n> found it again, unverified.> Recommend: <the recommendation>

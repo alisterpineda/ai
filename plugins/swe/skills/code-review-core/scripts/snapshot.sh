@@ -4,7 +4,8 @@
 #
 # Usage: snapshot.sh [--snapshots DIR] [--spec PATH|URL] [--slice N]
 #                    [--model NAME] [--effort LEVEL] [--serious-only]
-#                    [--uncommitted | <target>]
+#                    [--observe] [--uncommitted | <target>]
+#        snapshot.sh --fingerprint <snapshot dir> [--accept]
 #
 #   Flags may come in any order and on either side of the target, as
 #   `--flag value` or `--flag=value`. The orchestrator passes the review's
@@ -27,6 +28,18 @@
 #                    unmet criteria. Printed as `serious only: yes`; the
 #                    orchestrator applies it. /swe:implement passes it from its
 #                    second review on, where it leaves minor findings unfixed.
+#   --observe        the review also runs the project and judges what it
+#                    produces. Typing it is the user's consent to run the code
+#                    under review. Printed as `observe: yes`; this script runs
+#                    nothing.
+#   --fingerprint DIR  take the tree's fingerprint again for that snapshot, from
+#                    inside the repository, and print it with
+#                    `changed since the kept state:` (one path per line, `HEAD`
+#                    when it moved, or `none`) and `new untracked files:` (those
+#                    the snapshot didn't list, or `none`). Writes nothing, unless
+#                    --accept follows the directory: the new listing then
+#                    replaces tree-state.txt after the same output. Takes no
+#                    other argument.
 #   --uncommitted    all uncommitted changes including untracked files, staged
 #                    or not. Takes no target. /swe:implement passes it, so a
 #                    rename its run staged with `git mv` doesn't narrow the
@@ -47,9 +60,24 @@
 #   log.txt         the commit messages behind a committed target (none for
 #                   staged or uncommitted changes)
 #   uncaptured.txt  untracked files that could not be captured, if any
+#   tree-state.txt  the listing the fingerprint hashes: HEAD's sha, then a line
+#                   for each tracked file that differs from HEAD and for each
+#                   untracked file
+#   untracked.z     the untracked files present, NUL-terminated, so a later
+#                   fingerprint covers these and no file that appears afterwards
 # Prints a manifest on stdout (the parsed flags included) and never prints the
-# diff or the log. Under Git Bash on Windows the manifest's paths are printed
-# as C:/..., which tools outside the shell can open.
+# diff or the log. After the flags it names `base`, the commit a committed
+# target's diff starts from (`none` for staged or uncommitted changes and for a
+# root commit), and `other authors`, the authors of its commits whose email
+# isn't git's user.email.
+#
+# Then `tree`, whether the working tree is the code under review (`matches`, or
+# `differs: <why>`); `fingerprint`, the hash of tree-state.txt; and
+# `untracked files outside the review`, `none` or their number and then up to 20
+# of them, one per line. They don't make the tree differ.
+#
+# Under Git Bash on Windows the manifest's paths are printed as C:/..., which
+# tools outside the shell can open.
 #
 # A tracked file whose own diff is over $REVIEW_FILE_DIFF_MAX_BYTES bytes
 # (default 262144) is left out of diff.patch and numbered.diff, and listed with
@@ -75,14 +103,27 @@ native() {
   if command -v cygpath >/dev/null 2>&1; then cygpath -m "$1"; else printf '%s\n' "$1"; fi
 }
 
-flags_help="supported flags: --spec <path or ticket URL>, --slice <n>, --model <name>, --effort <level>, --serious-only, in any order around one target, or --uncommitted in place of the target"
+# The fingerprint mode is read apart: it shares no argument with a review.
+kept="" accept=0
+case "${1:-}" in
+  --fingerprint=*) first=$1; shift; set -- --fingerprint "${first#*=}" "$@";;
+esac
+if [ "${1:-}" = --fingerprint ]; then
+  { [ $# -eq 2 ] || { [ $# -eq 3 ] && [ "$3" = --accept ]; }; } && [ -n "$2" ] ||
+    die 2 "--fingerprint takes a snapshot directory, and only --accept after it"
+  kept=$2
+  [ $# -eq 2 ] || accept=1
+  set --
+fi
+
+flags_help="supported flags: --spec <path or ticket URL>, --slice <n>, --model <name>, --effort <level>, --serious-only, --observe, in any order around one target, or --uncommitted in place of the target"
 log_max_commits="${REVIEW_LOG_MAX_COMMITS:-100}"
 untracked_max_bytes="${REVIEW_UNTRACKED_MAX_BYTES:-262144}"
 file_diff_max_bytes="${REVIEW_FILE_DIFF_MAX_BYTES:-262144}"
 target=""
 have_target=0
 snapshots="" spec="" slice="" model="" effort=""
-have_spec=0 have_slice=0 uncommitted=0 serious=0
+have_spec=0 have_slice=0 uncommitted=0 serious=0 observe=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --*=*) flag=${1%%=*}; value=${1#*=}; shift; set -- "$flag" "$value" "$@"; continue;;
@@ -100,6 +141,7 @@ while [ $# -gt 0 ]; do
       shift 2;;
     --uncommitted) uncommitted=1; shift;;
     --serious-only) serious=1; shift;;
+    --observe) observe=1; shift;;
     -*) die 2 "unknown flag '$1' ($flags_help)";;
     *) [ "$have_target" -eq 0 ] || die 2 "expected at most one target, got '$target' and '$1' ($flags_help)"
        target=$1; have_target=1; shift;;
@@ -140,6 +182,12 @@ if [ -n "$snapshots" ]; then
   snapshots="$(cd "$snapshots" && pwd)"
 fi
 
+if [ -n "$kept" ]; then
+  { [ -f "$kept/tree-state.txt" ] && [ -f "$kept/untracked.z" ]; } ||
+    die 2 "'$kept' holds no tree-state.txt and untracked.z: not a snapshot directory"
+  kept=$(cd "$kept" && pwd)
+fi
+
 toplevel=$(git rev-parse --show-toplevel 2>/dev/null) || die 2 "not inside a git repository"
 cd "$toplevel" || die 1 "cannot enter $toplevel"
 
@@ -155,6 +203,98 @@ git=(git -c diff.noprefix=false -c diff.mnemonicPrefix=false -c color.diff=false
 diffopts=(--no-ext-diff --no-textconv)
 empty_tree=$(git hash-object -t tree /dev/null)
 
+# Where a snapshot directory lies inside the repository, empty when outside. Its
+# own files are no part of the tree's state, ignored by git or not.
+inside_repo() {
+  local top dir
+  top=$(pwd -P)
+  dir=$(cd "$1" && pwd -P) || return 1
+  case "$dir" in "$top"/*) printf '%s\n' "${dir#"$top"/}";; esac
+}
+
+# The untracked files present, NUL-terminated, without those under $own.
+untracked_now() (
+  set -o pipefail
+  git ls-files -z --others --exclude-standard | while IFS= read -r -d '' p; do
+    if [ -z "$own" ] || [[ "$p" != "$own"/* ]]; then printf '%s\0' "$p"; fi
+  done
+)
+
+# NUL-terminated paths as sorted lines. A newline in a name is written as \n, so
+# that no file name can add a line to what is printed.
+name_lines() {
+  local p nl=$'\n'
+  while IFS= read -r -d '' p; do printf '%s\n' "${p//$nl/\\n}"; done | LC_ALL=C sort
+}
+
+# A line for each NUL-terminated path: its cksum, or what it is when cksum can't
+# sum it or would read something else. Plain files are summed in bulk. Each name
+# is passed as ./name, so that one like - or -x stays a file name.
+file_lines() {
+  local p f name sha nl=$'\n' plain=()
+  while IFS= read -r -d '' p; do
+    f=./$p
+    name=${p//$nl/\\n}
+    if [ -L "$f" ]; then
+      printf 'link %s %s\n' "$(printf '%s' "$(readlink "$f")" | cksum)" "$name"
+    elif [ ! -e "$f" ]; then
+      printf 'missing %s\n' "$name"
+    elif [ -d "$f" ]; then
+      # A submodule or nested repository: its commit is what can be told of it.
+      sha=-
+      if [ -e "$f/.git" ]; then sha=$(git -C "$f" rev-parse --verify --quiet HEAD) || sha=-; fi
+      printf 'dir %s %s\n' "$sha" "$name"
+    elif [ ! -f "$f" ]; then
+      printf 'special %s\n' "$name"
+    elif [ ! -r "$f" ]; then
+      printf 'unreadable %s\n' "$name"
+    elif [ "$name" != "$p" ]; then
+      printf '%s %s\n' "$(cksum < "$f")" "$name"
+    else
+      plain+=("$f")
+    fi
+  done
+  [ "${#plain[@]}" -eq 0 ] || printf '%s\0' "${plain[@]}" | { xargs -0 cksum -- || :; } |
+    LC_ALL=C sed 's|^\([0-9]* [0-9]* \)\./|\1|'
+}
+
+# The tree's state: HEAD, then a line for each tracked file that differs from it
+# and each file in the untracked list $1.
+state_listing() (
+  set -o pipefail
+  if head=$(git rev-parse --verify --quiet HEAD^{commit}); then
+    from=$head
+  else
+    head=none from=$empty_tree
+  fi
+  printf 'HEAD %s\n' "$head"
+  { "${git[@]}" diff "${diffopts[@]}" --name-only --no-renames -z "$from" -- && cat "$1"; } |
+    file_lines | LC_ALL=C sort -u
+)
+
+if [ -n "$kept" ]; then
+  own=$(inside_repo "$kept") || die 1 "cannot enter $kept"
+  listing=$(state_listing "$kept/untracked.z") || die 1 "could not list the tree's state"
+  now=$(set -o pipefail; untracked_now | name_lines) || die 1 "could not list untracked files"
+  # A line in only one of the two listings names a file that changed.
+  differing=$({ cat "$kept/tree-state.txt"; printf '%s\n' "$listing"; } | LC_ALL=C sort | LC_ALL=C uniq -u |
+    LC_ALL=C sed -e 's/^HEAD [^ ]*$/HEAD/' -e t \
+      -e 's/^[0-9][0-9]* [0-9][0-9]* //' -e t \
+      -e 's/^link [0-9]* [0-9]* //' -e t \
+      -e 's/^dir [^ ]* //' -e t \
+      -e 's/^missing //' -e t \
+      -e 's/^unreadable //' -e t \
+      -e 's/^special //' | LC_ALL=C sort -u)
+  appeared=$(LC_ALL=C comm -13 <(name_lines < "$kept/untracked.z") <(printf '%s\n' "$now"))
+  printf 'fingerprint: %s\n' "$(printf '%s\n' "$listing" | git hash-object --stdin)"
+  printf 'changed since the kept state:\n%s\n' "${differing:-none}"
+  printf 'new untracked files:\n%s\n' "${appeared:-none}"
+  if [ "$accept" -eq 1 ]; then
+    printf '%s\n' "$listing" > "$kept/tree-state.txt" || die 1 "cannot write $kept/tree-state.txt"
+  fi
+  exit 0
+fi
+
 is_ref() {
   git show-ref --verify --quiet "refs/heads/$1" ||
   git show-ref --verify --quiet "refs/remotes/$1" ||
@@ -165,6 +305,11 @@ is_ref() {
 # empty for staged and uncommitted changes, which have no messages yet.
 untracked=0
 logcmd=()
+# The commit a committed target's diff starts from: where what the code under
+# review changed can still be read as it was.
+diff_base=none
+# The commit a committed target ends at; empty for staged and uncommitted changes.
+ends_at=""
 if [ -z "$target" ]; then
   if [ "$uncommitted" -eq 0 ] && ! git diff --cached --quiet 2>/dev/null; then
     scope="staged changes"
@@ -183,21 +328,28 @@ elif [[ "$target" == *..* ]]; then
     git rev-parse --verify --quiet "$side^{commit}" >/dev/null || die 2 "cannot resolve '$side' in range '$target'"
   done
   scope="range $target"
+  ends_at=${right:-HEAD}
   cmd=(diff "$target")
   if [[ "$target" == *...* ]]; then
     # A three-dot diff runs from the merge base, so its log does too.
     mb=$(git merge-base "${left:-HEAD}" "${right:-HEAD}") || die 2 "'$target' has no merge base"
     logcmd=("$mb..${right:-HEAD}")
+    diff_base=$mb
   else
     logcmd=("${left:-HEAD}..${right:-HEAD}")
+    diff_base=$(git rev-parse "${left:-HEAD}^{commit}")
   fi
 elif is_ref "$target"; then
   git rev-parse --verify --quiet HEAD^{commit} >/dev/null || die 2 "no HEAD to compare against '$target'"
   scope="changes on HEAD relative to $target (merge base)"
   cmd=(diff "$target...HEAD")
+  ends_at=HEAD
   logcmd=("$target..HEAD")
+  # A base with no merge base fails at the diff, which names the command.
+  diff_base=$(git merge-base "$target" HEAD) || diff_base=none
 elif commit=$(git rev-parse --verify --quiet "$target^{commit}"); then
   short=$(git rev-parse --short "$commit")
+  ends_at=$commit
   parents=$(git rev-list --parents -n 1 "$commit" | wc -w)
   parents=$((parents - 1))
   if [ "$parents" -eq 0 ]; then
@@ -207,11 +359,13 @@ elif commit=$(git rev-parse --verify --quiet "$target^{commit}"); then
   elif [ "$parents" -ge 2 ]; then
     scope="commit $short (merge, against first parent)"
     cmd=(diff "$commit^1" "$commit")
+    diff_base=$(git rev-parse "$commit^1")
     # The diff carries everything the merge brought in, so the log does too.
     logcmd=("$commit^1..$commit")
   else
     scope="commit $short"
     cmd=(diff "$commit^1" "$commit")
+    diff_base=$(git rev-parse "$commit^1")
     logcmd=(-1 "$commit")
   fi
 else
@@ -380,6 +534,24 @@ read -r nfiles added deleted < <(printf '%s\n' "$files" | awk '
   END { printf "%d %d %d\n", n, a, d }')
 lines=$((added + deleted))
 
+# Everyone but the user who wrote a reviewed commit, over all of them, not only
+# those whose messages are kept: running the code runs their work too. Emails
+# are compared ignoring case; with none configured, no author passes for the
+# user. An author named `none` is printed with the email, so the line can't read
+# as if there were no one. Git doesn't check any of this: a commit's author is
+# whoever it says it is. The user's email goes through the environment so
+# backslashes stay as they are.
+others=""
+if [ "${#logcmd[@]}" -gt 0 ]; then
+  authors=$("${git[@]}" log --no-show-signature --reverse --format='%aE%x09%aN' "${logcmd[@]}") ||
+    { rm -rf "$snap"; die 1 "git log ${logcmd[*]} failed"; }
+  others=$(printf '%s\n' "$authors" | me="$(git config user.email)" awk -F '\t' '
+    NF && (ENVIRON["me"] == "" || tolower($1) != tolower(ENVIRON["me"])) && !seen[$2]++ {
+      list = list (list == "" ? "" : ", ") $2 ($2 == "none" ? " <" $1 ">" : "")
+    }
+    END { print list }')
+fi
+
 # Commit messages, oldest first so they read as the change's story. Capped:
 # a long branch's early messages say little about its final state.
 if [ "${#logcmd[@]}" -gt 0 ]; then
@@ -395,6 +567,29 @@ else
   log="none ($scope have no commit messages)"
 fi
 
+# Whether the working tree is the code under review, so running it shows that
+# code. Untracked files outside the review are named instead.
+tree=matches
+if [ -n "$ends_at" ]; then
+  end=$(git rev-parse --verify "$ends_at^{commit}")
+  if [ "$end" != "$(git rev-parse --verify --quiet HEAD^{commit})" ]; then
+    tree="differs: the review ends at $(git rev-parse --short "$end"), not at HEAD"
+  elif ! "${git[@]}" diff "${diffopts[@]}" --quiet HEAD --; then
+    tree="differs: uncommitted changes to tracked files"
+  fi
+elif [ "$untracked" -eq 0 ] && ! "${git[@]}" diff "${diffopts[@]}" --quiet; then
+  tree="differs: unstaged changes to tracked files"
+fi
+
+own=$(inside_repo "$snap") || { rm -rf "$snap"; die 1 "cannot enter $snap"; }
+untracked_now > "$snap/untracked.z" || { rm -rf "$snap"; die 1 "could not list untracked files"; }
+listing=$(state_listing "$snap/untracked.z") || { rm -rf "$snap"; die 1 "could not list the tree's state"; }
+printf '%s\n' "$listing" > "$snap/tree-state.txt" || { rm -rf "$snap"; die 1 "cannot write $snap/tree-state.txt"; }
+fingerprint=$(git hash-object --stdin < "$snap/tree-state.txt")
+# An uncommitted review holds the untracked files, or lists them as uncaptured.
+outside=""
+[ "$untracked" -eq 1 ] || outside=$(name_lines < "$snap/untracked.z")
+
 printf 'snapshot: %s\n' "$snap"
 printf 'scope: %s\n' "$scope"
 printf 'diff: %s\n' "$snap/numbered.diff"
@@ -405,6 +600,17 @@ printf 'slice: %s\n' "${slice:-none}"
 printf 'model: %s\n' "${model:-default}"
 printf 'effort: %s\n' "${effort:-default}"
 if [ "$serious" -eq 1 ]; then printf 'serious only: yes\n'; else printf 'serious only: no\n'; fi
+if [ "$observe" -eq 1 ]; then printf 'observe: yes\n'; else printf 'observe: no\n'; fi
+printf 'base: %s\n' "$diff_base"
+printf 'other authors: %s\n' "${others:-none}"
+printf 'tree: %s\n' "$tree"
+printf 'fingerprint: %s\n' "$fingerprint"
+if [ -z "$outside" ]; then
+  printf 'untracked files outside the review: none\n'
+else
+  printf 'untracked files outside the review: %d\n' "$(printf '%s\n' "$outside" | wc -l)"
+  printf '%s\n' "$outside" | head -n 20
+fi
 printf 'files (added\tdeleted\tpath; - for binary):\n%s\n' "$files"
 printf 'not reviewed (a diff over %s bytes):\n%s\n' "$file_diff_max_bytes" "${left_out:-none}"
 printf 'uncaptured untracked files:\n'
