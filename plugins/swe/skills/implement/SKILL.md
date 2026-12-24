@@ -160,6 +160,8 @@ argument-hint: "[--all] [--worker-model <name>] [--worker-effort <level>] [--rev
 #   role, each cell a model and an effort, so the session looks its answer
 #   up and derives nothing. code-review-core, plan, and review-fix hold
 #   copies of the file, and the check script fails when they differ.
+#   core:panel's default panels name the same model families, and no check
+#   compares them: change a renamed family there too.
 # - references/review-loop.md is shared the same way with review-fix, which
 #   runs the loop on work built outside this skill. The file speaks of "the
 #   work", "the source", and "the starting changes", and each skill says
