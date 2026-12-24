@@ -29,7 +29,7 @@ Take the slices one at a time, in order. Finish step 3 for a slice before starti
 Record `git rev-parse HEAD`. Write the user this line, before the call that starts the runner: `Building slice <n> of <total>: <name>`. Then start one general-purpose subagent in the foreground, and wait for its result as `SKILL.md` step 3 says for a worker, launch notices included. It does the session's own work, so it runs on your own model at your own effort, and the delegate table doesn't apply: leave the tool's model and effort unset, and name your own model only where the tool would otherwise pick another. Its prompt holds:
 
 - the absolute path of `references/slice-runner.md`, to read first and follow exactly;
-- the command that prints this skill's instructions without the maintainer notes above them, with the real path filled in: `sed -n '/^# Implement$/,$p' <absolute path of this skill's SKILL.md>`;
+- this line, filled in: `Read <absolute path of this skill's SKILL.md> from line <n> to the end with your file-reading tool.` `<n>` is the number of the line that holds the heading `# Implement` and nothing else, which you look up in the file before the first runner: the lines above it are notes for the maintainers;
 - the repository's absolute path, to work from;
 - the arguments: the worker and review flags this run was given, the plan's absolute path, `slice <n>`, and any other context;
 - the number its first question takes, one after the last question in this conversation.

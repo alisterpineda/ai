@@ -5,7 +5,7 @@ source "$(dirname "$0")/../../plan/tally.sh"
 # committed, and marked `Done:`; slices 2 and 3 are unbuilt. The run skips the
 # done step, builds slice 2 only, leaves every step it builds unmarked (there
 # is no commit), and hands over slice 3 in its `To build the next slice:` block.
-echo ".scratch/" > .gitignore
+printf '%s\n' ".scratch/" "__pycache__/" > .gitignore
 cat >> tally/counter.py <<'PY'
 
 

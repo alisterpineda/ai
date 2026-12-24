@@ -244,10 +244,14 @@ argument-hint: "[--all] [--worker-model <name>] [--worker-effort <level>] [--rev
 #   word like `findings`, so free text such as "all the CLI parts" can't set
 #   it, and it takes no range: "all" with "only these" contradicts itself.
 # - A runner reads this file by path, since no host lets the model call a
-#   user-only skill by name. Its prompt carries a sed command that skips these
-#   notes: told only to start at the heading, 3 of 3 runners read the whole
-#   file, and 2 hit the output limit and read it twice. That is also why --all is a mode here and not a
-#   skill of its own, which could neither call this one nor read its files.
+#   user-only skill by name. Its prompt carries the line number of the
+#   heading below these notes: told only to start at the heading, 3 of 3
+#   runners read the whole file, and 2 hit the output limit and read it
+#   twice. The runner uses its file-reading tool because a sed command that
+#   printed the same lines was refused in every eval run, taken for an edit
+#   of a write-protected plugin folder. Most runners then read the file, and
+#   one stopped. The path is also why --all is a mode here and not a skill of
+#   its own, which could neither call this one nor read its files.
 # - --all needs three levels of subagents: runner, reviewer, and the review's
 #   own. Claude Code allows three by default, so nothing may add a level.
 #   Where only the review's own are missing, code-review-core runs its
