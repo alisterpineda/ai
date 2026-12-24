@@ -78,7 +78,7 @@ The shell tool reports a non-zero exit code itself, so add no `echo $?` or other
 
 Pass `$ARGUMENTS` verbatim, in order, adding only the quotes that keep each value one literal argument (a path with spaces, a URL with `?` or `&`): the script owns every argument rule, and its message is the user's answer. Add `--snapshots <dir>` when the host has a session scratchpad.
 
-The manifest gives the values every later step uses: `diff:`, `log:` (or `none`), `spec:`, `slice:`, `model:`, `effort:` (`none` or `default` when not given), `serious only:`, the file table, and any uncaptured untracked files.
+The manifest gives the values every later step uses: `diff:`, `log:` (or `none`), `spec:`, `slice:`, `model:`, `effort:` (`none` or `default` when not given), `serious only:`, the file table, the `not reviewed` section (tracked files left out of the diff for their size), and any uncaptured untracked files.
 
 Act on the exit code of that first run; don't run it again:
 
@@ -99,9 +99,9 @@ When `spec:` is a URL, fetch it with one call to the skill `swe:fetch-tickets`, 
 Spawn one reviewer per axis, all in one message, in the **foreground** (on Claude Code, `run_in_background: false`), with the manifest's model and effort. When the subagent tool answers with a launch notice instead of the result, the result comes later as a completion notification: wait for every one, and until they arrive change nothing and send no report. A launch notice is not a failed subagent. When `model:` is `default`, or the host rejects the model it names, the model is the delegate model for reviewers: read `references/delegate-model.md` for it, and take its Reviewer column. When `effort:` is `default`, the effort is the delegate effort for reviewers, from the same file. Each prompt gives:
 
 1. The absolute path of its charter, to read first and follow exactly.
-2. The resolved target, the file table, and the absolute `diff:` path.
+2. The resolved target, the file table, the absolute `diff:` path, and any files the `not reviewed` section lists, as left out of that diff.
 3. The `log:` path, when there is one.
-4. For Spec: the spec's path, and the slice number when there is one.
+4. For Spec and Correctness: the spec's path, when there is one. For Spec also: the slice number, when there is one.
 5. For Standards, when the manifest says `serious only: yes`: that the review is serious-only.
 
 If the host rejects the effort, or takes no per-call effort, the reviewers and verifiers run at your own effort: say so in the report header. Without a subagent tool, run each charter as its own sequential pass and say so in the header.
@@ -132,7 +132,8 @@ Standards sources: <the Standards reviewer's Sources line>.
 Intent: <N commit messages | none: <scope> have no commit messages>.
 Reviewers: <the model reviewers and verifiers ran on>, <the level they ran at | the session's> effort.
 Snapshot: <path>
-<Notes: sequential fallback, unapplied effort, uncaptured untracked files, `serious-only: <n> minor findings dropped unverified, no smell pass`.>
+Not reviewed: <path> (<size>), …
+<Notes: sequential fallback, unapplied effort, `serious-only: <n> minor findings dropped unverified, no smell pass`.>
 <N> findings confirmed, <M> refuted.
 
 ## Spec
@@ -168,6 +169,7 @@ Snapshot: <path>
 - <title> (<file:line>): <the defect, in one sentence>
 ```
 
+- `Not reviewed:` holds the files of the manifest's `not reviewed` section and its uncaptured untracked files, each with the size the manifest gives, if any. Leave the line out when there are none.
 - A confirmed finding appears once, in the first section that owns it: Spec (unmet criterion, scope creep), then Correctness, then Standards. Every other axis that confirmed a claim on it gets `- See <ID>: <title>.`
 - Use the verifier's corrected location and severity; a corrected severity adds *(severity corrected from X)* to the title. A smell keeps its `Possible <smell>: …` title.
 - ` of <total>` comes from the Spec reviewer's slice line. Leave it out when that line gives no total.

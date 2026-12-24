@@ -356,5 +356,91 @@ check "file headers are unnumbered" 'nd | grep -Eq "^ +\| \+\+\+ b/n.txt$"'
 cleanup_snap
 git checkout -q main
 
+# --- tracked files over the limit -----------------------------------------------
+git checkout -q -b limit main
+printf 'a\n' > l-a.txt; printf 'b\n' > 'l-b é big.txt'; printf 'c\n' > l-c.txt
+git add -A; git commit -qm limit-base
+printf 'a2\n' >> l-a.txt; seq 1 200 >> 'l-b é big.txt'; printf 'c2\n' >> l-c.txt
+git commit -qam limit-change
+big_bytes=$(git -c diff.noprefix=false -c diff.mnemonicPrefix=false -c core.quotePath=false diff HEAD~1 HEAD -- 'l-b é big.txt' | wc -c | tr -d ' ')
+# the manifest lines under each of the two list headings
+left_out() { printf '%s\n' "$out" | sed -n '/^not reviewed (/,/^uncaptured untracked files:/p' | sed '1d;$d'; }
+table() { printf '%s\n' "$out" | sed -n '/^files (/,/^not reviewed (/p' | sed '1d;$d'; }
+
+REVIEW_FILE_DIFF_MAX_BYTES=400 run HEAD
+d=$(snapdir)
+check "a file over the limit is left out of the diff" '[ $code -eq 0 ] && ! grep -q "big.txt" "$d/diff.patch" && ! grep -q "big.txt" "$d/numbered.diff"'
+has_both() { grep -q "+++ b/l-a.txt" "$1" && grep -q "+a2" "$1" && grep -q "+++ b/l-c.txt" "$1" && grep -q "+c2" "$1"; }
+check "the files around it stay in both diffs" 'has_both "$d/diff.patch" && has_both "$d/numbered.diff"'
+check "the file left out is named with its size" '[[ "$out" == *"not reviewed (a diff over 400 bytes):"* ]] && [ "$(left_out)" = "l-b é big.txt ($big_bytes bytes)" ]'
+check "the file table keeps the file left out" '[ "$(table)" = "$(printf "1\t0\tl-a.txt\n200\t0\tl-b é big.txt\n1\t0\tl-c.txt")" ] && [[ "$out" == *"size: 3 files, 202 lines changed (202 added, 0 deleted)"* ]]'
+check "the snapshot holds no working patches" '[ "$(ls "$d" | tr "\n" " ")" = "diff.patch log.txt numbered.diff " ]'
+cleanup_snap
+
+REVIEW_FILE_DIFF_MAX_BYTES=$big_bytes run HEAD
+check "a diff of exactly the limit stays in" '[ $code -eq 0 ] && [ "$(left_out)" = none ] && grep -q "big.txt" "$(snapdir)/diff.patch"'
+cleanup_snap
+run HEAD
+check "under the default limit nothing is left out" '[ $code -eq 0 ] && [[ "$out" == *"not reviewed (a diff over 262144 bytes):"* ]] && [ "$(left_out)" = none ] && [ "$(table | wc -l)" -eq 3 ]'
+cleanup_snap
+
+printf 'u\n' > l-new.txt
+git reset -q --soft HEAD~1
+REVIEW_FILE_DIFF_MAX_BYTES=100 run --uncommitted
+check "untracked files keep the review going when every tracked file is left out" '[ $code -eq 0 ] && grep -q "^+++ b/l-new.txt" "$(snapdir)/diff.patch" && ! grep -q "l-a.txt" "$(snapdir)/diff.patch" && [ "$(left_out | wc -l)" -eq 3 ] && [ "$(table | wc -l)" -eq 4 ]'
+cleanup_snap
+rm -f l-new.txt
+git commit -qm limit-change
+
+seq 1 200 >> l-a.txt; seq 1 200 >> l-c.txt; git commit -qam two-big
+REVIEW_FILE_DIFF_MAX_BYTES=400 run HEAD
+check "every changed file left out exits 3 naming them" '[ $code -eq 3 ] && [[ "$err" == *"nothing to review: every changed file was left out: l-a.txt ("*" bytes of diff, over 400);l-c.txt ("*" bytes of diff, over 400)"* ]]'
+git reset -q --soft HEAD~1
+printf '0123456789\n%.0s' 1 2 3 4 5 6 7 8 9 > huge.txt
+REVIEW_FILE_DIFF_MAX_BYTES=400 REVIEW_UNTRACKED_MAX_BYTES=5 run --uncommitted
+check "that message also names uncaptured untracked files" '[ $code -eq 3 ] && [[ "$err" == *"every changed file was left out: "*"; untracked files that could not be captured: huge.txt (99 bytes, over 5)"* ]]'
+rm -f huge.txt
+git reset -q --hard
+
+# 390 bytes in short lines: the diff's + prefixes and header push it past 400
+for i in $(seq 1 195); do echo x; done > l-lines.txt
+REVIEW_FILE_DIFF_MAX_BYTES=400 run --uncommitted
+check "the limit never applies to untracked files" '[ $code -eq 0 ] && [ "$(wc -c < "$(snapdir)/diff.patch")" -gt 400 ] && grep -q "^+++ b/l-lines.txt" "$(snapdir)/diff.patch" && [ "$(left_out)" = none ]'
+cleanup_snap
+rm -f l-lines.txt
+
+# sections with no hunk, and a type change (two sections under one path), must
+# not shift which name goes with which section
+printf 'm\n' > s-mode; printf 'r1\nr2\n' > s-ren; printf '\0a' > s-bin; seq 1 200 > s-type; printf 'z\n' > s-zbig
+git add -A; git commit -qm shapes-base
+git update-index --chmod=+x s-mode; chmod +x s-mode; git mv s-ren s-ren2; printf '\0b' > s-bin
+rm s-type; ln -s s-mode s-type; seq 1 200 >> s-zbig; git add -A
+REVIEW_FILE_DIFF_MAX_BYTES=400 run
+d=$(snapdir)
+check "rename, mode, binary, and type-change sections keep names aligned" '[ $code -eq 0 ] && [ "$(left_out | sed "s/ (.*//" | tr "\n" " ")" = "s-type s-zbig " ] && ! grep -q "s-type\|s-zbig" "$d/diff.patch" && grep -qx "new mode 100755" "$d/diff.patch" && grep -qx "rename to s-ren2" "$d/diff.patch" && grep -q "^Binary files a/s-bin" "$d/diff.patch"'
+cleanup_snap
+git commit -qm shapes
+
+# diff.submodule=log prints a submodule change with no section of its own
+git config diff.submodule log
+git update-index --add --cacheinfo "160000,$(git rev-parse HEAD),t-sub"; printf 'k\n' > s-mode; seq 1 200 >> s-zbig; git add s-mode s-zbig
+REVIEW_FILE_DIFF_MAX_BYTES=400 run
+check "a submodule log line is neither counted nor left out" '[ $code -eq 0 ] && [ "$(left_out | sed "s/ (.*//")" = s-zbig ] && grep -q "^Submodule t-sub " "$(snapdir)/diff.patch"'
+cleanup_snap
+REVIEW_FILE_DIFF_MAX_BYTES=10 run
+check "with every file left out, a submodule change is named as not reviewed" '[ $code -eq 3 ] && [[ "$err" == *"every changed file was left out: "*"s-zbig ("*"; also not reviewed: Submodule t-sub "* ]]'
+git config --unset diff.submodule
+git reset -q --hard
+# rows that pass 1 MB in total, more than a system takes in one program's
+# arguments and environment
+pad=$(printf 'n%.0s' $(seq 1 180))
+mkdir many
+for i in $(seq 1 6000); do : > "many/$pad-$i"; done
+git add many; git commit -qm many
+run HEAD
+check "a change whose file table passes 1 MB is snapshotted whole" '[ $code -eq 0 ] && [[ "$out" == *"size: 6000 files, 0 lines changed"* ]] && [ "$(table | wc -l)" -eq 6000 ]'
+cleanup_snap
+git checkout -q main
+
 printf '\n%d failure(s)\n' "$fails"
 [ "$fails" -eq 0 ]

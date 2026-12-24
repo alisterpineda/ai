@@ -17,8 +17,8 @@ Without a subagent tool, invoke `swe:code-review-core` yourself, by name, with t
 The result is one of:
 
 - **A report** (it starts `# Code review:`): go to *After each review*.
-- **`nothing to review`**: the loop ends, with nothing to fix.
-- **Anything else**, or the skill can't be reached: the loop ends, and what came back is the reason this review did not report. On the first review, no review ran. On a later one, the earlier reviews and their fixes still go in the report.
+- **`nothing to review`** that names no file left out or not captured: the loop ends, with nothing to fix.
+- **Anything else**, a `nothing to review` that names such files included, or the skill can't be reached: the loop ends, and what came back is the reason this review did not report. On the first review, no review ran. On a later one, the earlier reviews and their fixes still go in the report.
 
 ## The ledger
 
@@ -35,7 +35,7 @@ Take each confirmed finding in the report's order and do the first of these that
 1. **The same finding as one you deferred or left unfixed, or one the user chose to leave**: its entry stays as it is.
 2. **The same finding as one you fixed**: the fix didn't hold. Leave the code as it is, and mark the entry unfixed when the finding is serious, noted when it is minor.
 3. **This is the last review the limit allows, and the finding is serious**: mark it unfixed, as found by the last review. A fix made now would reach the tree unreviewed.
-4. **Its site is in a file from the starting changes that is outside the work**: defer it as in the tree before this run. A file of the work is yours to fix as a whole, the lines that were there at the start included: a finding anywhere in it goes on to the next rule.
+4. **Its site is in a file from the starting changes that is outside the work**: defer it as in the tree before this run, or, for a documentation finding the work caused, as in a file that already held the user's own changes. A file of the work is yours to fix as a whole, the lines that were there at the start included: a finding anywhere in it goes on to the next rule.
 5. **This is the second review or a later one, and the finding is minor**: note it, with the review that found it, and leave the code as it is. A noted entry seen again as minor stays as it is.
 6. **Its fix needs the user's choice**: defer it, with the choice in one sentence. A fix needs a choice when:
    - the ways to fix it differ in behavior a user could observe, and neither the source nor the code around it settles which;
@@ -92,7 +92,7 @@ Fixed:
 - <title> (<files the fix changed>): <what changed>
 
 Deferred:
-- <title> (<file:line>): <the defect>. <the choice it waits on | It was in the tree before this run. | You chose to leave it.> Recommend: <the recommendation>
+- <title> (<file:line>): <the defect>. <the choice it waits on | It was in the tree before this run. | The file already held your own changes. | You chose to leave it.> Recommend: <the recommendation>
 
 Noted:
 - <title> (<file:line>): <the defect>. <Minor, found by review <n>. | The fix didn't hold. | The fix may not have held: review <n> found it again, unverified.> Recommend: <the recommendation>

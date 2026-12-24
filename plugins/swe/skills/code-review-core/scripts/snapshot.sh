@@ -40,7 +40,8 @@
 #                 root: against the empty tree)
 #
 # Creates a fresh temporary directory and writes:
-#   diff.patch      git's patch, for machines (git apply parses it)
+#   diff.patch      git's patch, for machines (git apply parses it), without the
+#                   tracked files left out for their size
 #   numbered.diff   the same patch with each hunk line prefixed by its old and
 #                   new line numbers; reviewers read and cite this one
 #   log.txt         the commit messages behind a committed target (none for
@@ -49,6 +50,12 @@
 # Prints a manifest on stdout (the parsed flags included) and never prints the
 # diff or the log. Under Git Bash on Windows the manifest's paths are printed
 # as C:/..., which tools outside the shell can open.
+#
+# A tracked file whose own diff is over $REVIEW_FILE_DIFF_MAX_BYTES bytes
+# (default 262144) is left out of diff.patch and numbered.diff, and listed with
+# that size in the manifest's `not reviewed` section, just before the uncaptured
+# files. It stays in the file table and the `size:` line. The limit never
+# applies to untracked files, which have their own:
 #
 # An untracked file over $REVIEW_UNTRACKED_MAX_BYTES (default 262144) is left
 # out and listed as uncaptured with its size: it is usually a generated file,
@@ -71,6 +78,7 @@ native() {
 flags_help="supported flags: --spec <path or ticket URL>, --slice <n>, --model <name>, --effort <level>, --serious-only, in any order around one target, or --uncommitted in place of the target"
 log_max_commits="${REVIEW_LOG_MAX_COMMITS:-100}"
 untracked_max_bytes="${REVIEW_UNTRACKED_MAX_BYTES:-262144}"
+file_diff_max_bytes="${REVIEW_FILE_DIFF_MAX_BYTES:-262144}"
 target=""
 have_target=0
 snapshots="" spec="" slice="" model="" effort=""
@@ -230,7 +238,12 @@ done
 snap=$(native "$snap")
 patch="$snap/diff.patch"
 
-"${git[@]}" "${cmd[@]}" "${diffopts[@]}" > "$patch" || { rm -rf "$snap"; die 1 "git ${cmd[*]} failed"; }
+# The tracked and untracked patches are kept apart until the size limit has been
+# applied to the tracked one.
+tracked="$snap/tracked.patch"
+added_patch="$snap/untracked.patch"
+"${git[@]}" "${cmd[@]}" "${diffopts[@]}" > "$tracked" || { rm -rf "$snap"; die 1 "git ${cmd[*]} failed"; }
+: > "$added_patch"
 
 if [ "$untracked" -eq 1 ]; then
   # Each path goes through a variable, never into command text: filenames are
@@ -243,11 +256,84 @@ if [ "$untracked" -eq 1 ]; then
       printf '%s (%s bytes, over %s)\n' "$p" "$size" "$untracked_max_bytes" >> "$snap/uncaptured.txt"
       continue
     fi
-    before=$(wc -c < "$patch")
-    "${git[@]}" diff "${diffopts[@]}" --no-index -- /dev/null "$p" >> "$patch" 2>/dev/null
-    after=$(wc -c < "$patch")
+    before=$(wc -c < "$added_patch")
+    "${git[@]}" diff "${diffopts[@]}" --no-index -- /dev/null "$p" >> "$added_patch" 2>/dev/null
+    after=$(wc -c < "$added_patch")
     [ "$after" -gt "$before" ] || printf '%s\n' "$p" >> "$snap/uncaptured.txt"
   done < <(git ls-files -z --others --exclude-standard)
+fi
+
+# One `git apply --numstat` row per `diff --git` section, in patch order. git
+# apply fails on a patch with no section, such as an empty one.
+rows=""
+if grep -q '^diff --git ' "$tracked"; then
+  rows=$("${git[@]}" apply --numstat "$tracked") || { rm -rf "$snap"; die 1 "git apply could not parse $tracked"; }
+fi
+
+# Leave out each tracked file over the limit: the nth section belongs to the
+# path on the nth row. Sizes are summed by path, since a change of file type is
+# two sections under one path. A submodule summary (diff.submodule=log) or an
+# unmerged-path notice has no row: it ends a section and is always kept. No
+# line inside a hunk can pass for any of these, as each begins with +, -, a
+# space, or a backslash. awk reads the rows from a file: a large change's rows
+# are more than the system takes in arguments and environment, and getline
+# leaves their backslashes alone.
+left_out=""
+if [ -n "$rows" ]; then
+  printf '%s\n' "$rows" > "$snap/rows.txt" || { rm -rf "$snap"; die 1 "cannot write $snap/rows.txt"; }
+  left_out=$(rows_file="$snap/rows.txt" max="$file_diff_max_bytes" src="$tracked" dst="$patch" LC_ALL=C awk '
+    function track(line) {
+      if (line ~ /^diff --git /) { s++; inside = 1 }
+      else if (line ~ /^(Submodule |\* Unmerged path )/) inside = 0
+    }
+    BEGIN {
+      src = ENVIRON["src"]; dst = ENVIRON["dst"]; max = ENVIRON["max"] + 0
+      rows_file = ENVIRON["rows_file"]
+      while ((r = (getline p < rows_file)) > 0) { sub(/^[^\t]*\t[^\t]*\t/, "", p); path[++nrows] = p }
+      if (r < 0) exit 1
+      close(rows_file)
+      while ((r = (getline line < src)) > 0) {
+        track(line)
+        if (inside) size[path[s]] += length(line) + 1
+      }
+      if (r < 0 || s != nrows) exit 1
+      close(src)
+      printf "" > dst
+      s = 0; inside = 0
+      while ((getline line < src) > 0) {
+        track(line)
+        if (!inside || size[path[s]] <= max) print line > dst
+      }
+      for (i = 1; i <= nrows; i++) {
+        p = path[i]
+        if (size[p] > max && !(p in named)) { named[p] = 1; printf "%s (%d bytes)\n", p, size[p] }
+      }
+    }') || { rm -rf "$snap"; die 1 "could not split $tracked into its files"; }
+fi
+# With nothing left out, git's patch is used byte for byte.
+[ -n "$left_out" ] || cp "$tracked" "$patch" || { rm -rf "$snap"; die 1 "cannot write $patch"; }
+cat "$added_patch" >> "$patch" || { rm -rf "$snap"; die 1 "cannot write $patch"; }
+
+# The file table lists every changed file, left out or not.
+files=$rows
+if [ -s "$added_patch" ]; then
+  added_rows=$("${git[@]}" apply --numstat "$added_patch") || { rm -rf "$snap"; die 1 "git apply could not parse $added_patch"; }
+  files=${files:+$files$'\n'}$added_rows
+fi
+rm -f "$tracked" "$added_patch" "$snap/rows.txt"
+
+if [ -n "$left_out" ] && ! grep -q '^diff --git ' "$patch"; then
+  message="every changed file was left out: $(printf '%s\n' "$left_out" |
+    sed "s/ bytes)\$/ bytes of diff, over $file_diff_max_bytes)/" | paste -sd ';' -)"
+  # The submodule summaries and unmerged-path notices that have no section.
+  if [ -s "$patch" ]; then
+    message="$message; also not reviewed: $(grep -E '^(Submodule |\* Unmerged path )' "$patch" | paste -sd ';' -)"
+  fi
+  if [ -s "$snap/uncaptured.txt" ]; then
+    message="$message; untracked files that could not be captured: $(paste -sd ';' "$snap/uncaptured.txt")"
+  fi
+  rm -rf "$snap"
+  die 3 "nothing to review: $message"
 fi
 
 if [ ! -s "$patch" ]; then
@@ -261,9 +347,9 @@ if [ ! -s "$patch" ]; then
   die 3 "nothing to review: '$target' resolves to an empty diff ($scope)"
 fi
 
-# File map from the frozen patch. Prefixes and quoting are forced above, so
-# git apply always parses it; if it ever does not, the snapshot is unusable.
-files=$("${git[@]}" apply --numstat "$patch") || { rm -rf "$snap"; die 1 "git apply could not parse $patch"; }
+# Prefixes and quoting are forced above, so git apply always parses the frozen
+# patch; if it ever does not, the snapshot is unusable.
+"${git[@]}" apply --numstat "$patch" >/dev/null || { rm -rf "$snap"; die 1 "git apply could not parse $patch"; }
 
 # Numbered copy for reviewers: "<old> <new> | <patch line>". Hunk bodies are
 # walked by the counts in their @@ header, never by pattern, because a removed
@@ -320,5 +406,6 @@ printf 'model: %s\n' "${model:-default}"
 printf 'effort: %s\n' "${effort:-default}"
 if [ "$serious" -eq 1 ]; then printf 'serious only: yes\n'; else printf 'serious only: no\n'; fi
 printf 'files (added\tdeleted\tpath; - for binary):\n%s\n' "$files"
+printf 'not reviewed (a diff over %s bytes):\n%s\n' "$file_diff_max_bytes" "${left_out:-none}"
 printf 'uncaptured untracked files:\n'
 if [ -s "$snap/uncaptured.txt" ]; then cat "$snap/uncaptured.txt"; else printf 'none\n'; fi

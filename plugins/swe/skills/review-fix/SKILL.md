@@ -81,7 +81,7 @@ ARGUMENTS: $ARGUMENTS
 - **`--review-effort <level>`** sets the **review effort**, the effort they run at: `low`, `medium`, `high`, `xhigh`, or `max`.
 - **`--commit`** commits the work in step 4.
 - Any other word starting with `--`, one of these flags with no value, `--slice` without `--spec`, a `--spec` that is no existing file, or an effort flag with another level, stops the run before anything is read or changed. The final message then starts with this line: `/swe:review-fix takes five flags: --spec <path>, --slice <n>, --review-model <name>, --review-effort <level>, and --commit.`
-- **Context** is the rest: what the work is meant to do. It never narrows the review, which reads every uncommitted change. A context that asks for a commit ("then commit") counts as `--commit`.
+- **Context** is the rest: what the work is meant to do. It never narrows the review, which reads every uncommitted change, apart from a tracked file whose diff is over 256 KB. A context that asks for a commit ("then commit") counts as `--commit`.
 
 A model no flag set, or one the subagent tool rejects, is the delegate model for reviewers, and an effort no flag set is the delegate effort for reviewers: read `references/delegate-model.md` for both, and take the Reviewer column. When the subagent tool takes no effort, or rejects the level, the review runs at your own effort, and so does a review you run yourself for want of a subagent tool: wherever your report names that level, write `the session's` in its place, and add why after the word `effort`: `(the subagent tool took none)`, `(<level> was rejected)`, or `(no subagent tool)`.
 
