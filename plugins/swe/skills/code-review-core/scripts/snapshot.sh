@@ -391,6 +391,7 @@ done
 [ -n "$snap" ] || die 1 "cannot create a snapshot directory in any of: ${roots[*]}"
 snap=$(native "$snap")
 patch="$snap/diff.patch"
+own=$(inside_repo "$snap") || { rm -rf "$snap"; die 1 "cannot enter $snap"; }
 
 # The tracked and untracked patches are kept apart until the size limit has been
 # applied to the tracked one.
@@ -414,7 +415,7 @@ if [ "$untracked" -eq 1 ]; then
     "${git[@]}" diff "${diffopts[@]}" --no-index -- /dev/null "$p" >> "$added_patch" 2>/dev/null
     after=$(wc -c < "$added_patch")
     [ "$after" -gt "$before" ] || printf '%s\n' "$p" >> "$snap/uncaptured.txt"
-  done < <(git ls-files -z --others --exclude-standard)
+  done < <(untracked_now)
 fi
 
 # One `git apply --numstat` row per `diff --git` section, in patch order. git
@@ -536,18 +537,21 @@ lines=$((added + deleted))
 
 # Everyone but the user who wrote a reviewed commit, over all of them, not only
 # those whose messages are kept: running the code runs their work too. Emails
-# are compared ignoring case; with none configured, no author passes for the
-# user. An author named `none` is printed with the email, so the line can't read
-# as if there were no one. Git doesn't check any of this: a commit's author is
-# whoever it says it is. The user's email goes through the environment so
-# backslashes stay as they are.
+# are compared ignoring case, as the commits record them: a .mailmap is part of
+# what is reviewed, so it settles only the names. With no email configured, no
+# author passes for the user. An author named `none`, or with an empty name, is
+# printed with the email, so the line can't read as if there were no one. Git
+# doesn't check any of this: a commit's author is whoever it says it is. The
+# user's email goes through the environment so backslashes stay as they are.
 others=""
 if [ "${#logcmd[@]}" -gt 0 ]; then
-  authors=$("${git[@]}" log --no-show-signature --reverse --format='%aE%x09%aN' "${logcmd[@]}") ||
+  authors=$("${git[@]}" log --no-show-signature --reverse --format='%ae%x09%aN' "${logcmd[@]}") ||
     { rm -rf "$snap"; die 1 "git log ${logcmd[*]} failed"; }
   others=$(printf '%s\n' "$authors" | me="$(git config user.email)" awk -F '\t' '
-    NF && (ENVIRON["me"] == "" || tolower($1) != tolower(ENVIRON["me"])) && !seen[$2]++ {
-      list = list (list == "" ? "" : ", ") $2 ($2 == "none" ? " <" $1 ">" : "")
+    NF && (ENVIRON["me"] == "" || tolower($1) != tolower(ENVIRON["me"])) {
+      label = $2
+      if (label == "" || label == "none") label = label (label == "" ? "" : " ") "<" $1 ">"
+      if (!seen[label]++) list = list (list == "" ? "" : ", ") label
     }
     END { print list }')
 fi
@@ -581,7 +585,6 @@ elif [ "$untracked" -eq 0 ] && ! "${git[@]}" diff "${diffopts[@]}" --quiet; then
   tree="differs: unstaged changes to tracked files"
 fi
 
-own=$(inside_repo "$snap") || { rm -rf "$snap"; die 1 "cannot enter $snap"; }
 untracked_now > "$snap/untracked.z" || { rm -rf "$snap"; die 1 "could not list untracked files"; }
 listing=$(state_listing "$snap/untracked.z") || { rm -rf "$snap"; die 1 "could not list the tree's state"; }
 printf '%s\n' "$listing" > "$snap/tree-state.txt" || { rm -rf "$snap"; die 1 "cannot write $snap/tree-state.txt"; }

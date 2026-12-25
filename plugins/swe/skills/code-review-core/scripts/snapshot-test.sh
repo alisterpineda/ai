@@ -504,6 +504,29 @@ commit_file g.txt --author='none <none@example.com>'
 run main
 check "an author named none doesn't read as no other authors" 'has_line "other authors: none <none@example.com>"'
 cleanup_snap
+# git commit refuses an empty name, so the commit objects are written by hand
+git checkout -qb no-name main
+commit_file h.txt
+for mail in first second; do
+  nameless=$(git cat-file commit HEAD | sed "s/^author [^<]*<[^>]*>/author  <$mail@example.com>/" |
+    git hash-object -t commit -w --stdin) && git reset -q --hard "$nameless"
+  [ $mail = second ] || git commit -q --allow-empty -m c
+done
+run main
+check "authors with an empty name are listed by their emails" 'has_line "other authors: <first@example.com>, <second@example.com>"'
+cleanup_snap
+git checkout -qb mapped main
+commit_file i.txt --author='Ann Other <ann@example.com>'
+printf '<t@example.com> <ann@example.com>\n' > .mailmap
+git add .mailmap; git commit -qm c
+run main
+check "a .mailmap line doesn't pass another author off as the user" 'has_line "other authors: Ann Other"'
+cleanup_snap
+printf '<else@example.com> <t@example.com>\n' > .mailmap
+git commit -qam c
+run main
+check "a .mailmap line doesn't turn the user into another author" 'has_line "other authors: Ann Other"'
+cleanup_snap
 git checkout -qb mine main
 commit_file f.txt
 run main
@@ -575,6 +598,18 @@ cleanup_snap
 run "$(git rev-parse HEAD~1)"
 check "an older commit differs" 'has_line "tree: differs: the review ends at $(git rev-parse --short HEAD~1), not at HEAD"'
 cleanup_snap
+
+# --- snapshot directory inside the repository -------------------------------------
+new_repo inside
+commit_file a.txt
+mkdir snaps
+run --snapshots "$work/inside/snaps"
+check "a clean tree stays clean with the snapshot inside it" '[ $code -eq 3 ] && [[ "$err" == *"the working tree is clean"* ]]'
+printf 'e\n' >> a.txt; printf 'u\n' > u.txt
+run --snapshots "$work/inside/snaps"
+check "an uncommitted review leaves out the snapshot's own files" '[ $code -eq 0 ] && [[ "$out" == *"size: 2 files, 2 lines changed"* ]] && ! grep -q code-review-snapshot "$(snapdir)/diff.patch" && [ ! -e "$(snapdir)/uncaptured.txt" ]'
+cleanup_snap
+cd "$work" || exit 1
 
 # --- fingerprint ----------------------------------------------------------------
 fp() { printf '%s\n' "$out" | sed -n 's/^fingerprint: //p'; }
