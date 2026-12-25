@@ -25,8 +25,8 @@ flowchart LR
 | **ideate** | The agent interviews me in rounds until we agree on what is being built. Each question comes with its recommendation. |
 | **spec** | It writes that agreement down: the problem, the goals, each decision with its reason, and the criteria that will show the work is done. |
 | **plan** | It reads the code and works out numbered steps, each with the test to write first and the check that proves it. A second agent reviews the plan before I see it. |
-| **implement** | It builds the plan, handing well-defined steps to worker agents and checking each one's work. Then it runs the review, fixes what the review confirms, and makes one commit. |
-| **code-review** | Separate reviewers look for bugs, broken repo rules, and unmet criteria. A verifier then tries to disprove each finding, so the report holds only what survived. |
+| **implement** | It builds the plan, handing well-defined steps to worker agents and checking each one's work. Then it runs the review, which also looks at the result itself where that can be produced safely, fixes what the review confirms, and makes one commit. |
+| **code-review** | Separate reviewers look for bugs, broken repo rules, and unmet criteria. A verifier then tries to disprove each finding, so the report holds only what survived. Another reviewer can run the project and look at the result, where it can be produced safely. |
 | **pr-writeup** | It writes the pull-request title and description from the finished change. |
 | **land** | Where I work without pull requests, it rebases the branch, squashes it if I want, runs the checks, and fast-forwards my local `main` to it. |
 

@@ -1,7 +1,7 @@
 ---
 # ── Portable (agentskills.io spec) ──
 name: review-fix
-description: "Review and fix the uncommitted changes in the tree: work built outside /swe:implement, such as a prototype you decided to keep. It runs /swe:implement's review loop on them: a review with swe:code-review-core, fixes for the findings that need no choice from you, and another review, up to 7 times, fixing only major findings from the second review on. --spec names a file the work should conform to. Reviews run on the vendor's smart tier, up to the session's model, at medium effort. --commit, or a context that asks for a commit, commits the work through swe:commit-message when the review leaves nothing unfixed; otherwise it stages and commits nothing. Usage: /swe:review-fix [--spec <path>] [--slice <n>] [--review-model <name>] [--review-effort <level>] [--commit] [context]. User-invoked only."
+description: "Review and fix the uncommitted changes in the tree: work built outside /swe:implement, such as a prototype you decided to keep. It runs /swe:implement's review loop on them: a review with swe:code-review-core, fixes for the findings that need no choice from you, and another review, up to 7 times, fixing only major findings from the second review on. The first review also runs the project where that is safe, unless you say not to. --spec names a file the work should conform to. Reviews run on the vendor's smart tier, up to the session's model, at medium effort. --commit, or a context that asks for a commit, commits the work through swe:commit-message when the review leaves nothing unfixed; otherwise it stages and commits nothing. Usage: /swe:review-fix [--spec <path>] [--slice <n>] [--review-model <name>] [--review-effort <level>] [--commit] [context]. User-invoked only."
 compatibility: "The review runs the skill swe:code-review-core, called by name in a subagent, or inline without one; unreachable, nothing is reviewed or fixed. The commit runs the skill swe:commit-message, called by name. Where the subagent tool takes no model or effort, reviews use the session's. Hosts that ignore disable-model-invocation lose the user-only guarantee."
 
 # ── Non-spec extensions, honored by Claude Code and GitHub Copilot ──
@@ -55,9 +55,12 @@ argument-hint: "[--spec <path>] [--slice <n>] [--review-model <name>] [--review-
 #   on tests the repo's instructions say read other areas. The full run
 #   before the first review stays: it twice found a failing test the user
 #   then chose to fix. The price: no full run follows the last fix.
-# - The `Review:`, `Review model:` and `Findings per review:` lines and the
-#   four lists are in references/review-loop.md, the copy shared with
-#   implement, so the two reports read alike.
+# - The review block is in references/review-loop.md, the copy shared with
+#   implement, so the two reports read alike: the `Review:`, `Review model:`,
+#   `Findings per review:`, `Observer:`, and `Not reviewed:` lines, the four
+#   lists of findings, and the `Check by hand:` and `Observer's notes:` lists.
+# - The loop passes --observe, and there is no flag to turn that off: a
+#   sentence from the user or the repo's instructions is enough.
 # - references/delegate-model.md is copied from implement; see its notes.
 ---
 
@@ -129,5 +132,7 @@ Already failing:
 ````
 
 - End each line that another line follows directly with two spaces, markdown's hard line break, apart from table rows and list bullets: without it, a host that renders markdown joins those lines into one paragraph.
+- What is left to check by hand doesn't make `Ready to commit:` a `no`.
+- ` against <spec path>` appears only with `--spec`: the request file the loop writes is not named there.
 - `<total>` counts every slice the `--spec` file has. Leave ` of <total>` out when the file has no such slice.
 - Each list is its label and then one bullet per entry, with a blank line before the label and after the last bullet: without it, a markdown host reads the next line as part of the bullet above. Leave out a list, label included, when it has no entries.

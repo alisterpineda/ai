@@ -1,7 +1,7 @@
 ---
 # ── Portable (agentskills.io spec) ──
 name: implement
-description: "Implement decided work: a plan, a spec, GitHub issues, Azure DevOps work items, or what the conversation agreed. The session's model orchestrates: it splits the work into units, hands the well-specified ones to worker subagents, builds the tiny and the judgment-heavy ones itself, and checks each worker's units. It then reviews the result with swe:code-review-core, fixes what needs no choice from you, and reviews again, up to 7 times; --no-review skips that. Workers run on the vendor's fast tier, reviews on its smart tier, up to the session's model, at medium effort. When the review leaves nothing open, it makes one commit, never pushed; --no-commit, a skipped review, or a file that already held uncommitted changes leaves the work uncommitted. On a plan, --all builds every unfinished slice, and the context `findings` settles its open findings. Usage: /swe:implement [flags] [target …] [context]. User-invoked only."
+description: "Implement decided work: a plan, a spec, GitHub issues, Azure DevOps work items, or what the conversation agreed. The session's model orchestrates: it splits the work into units, hands the well-specified ones to worker subagents, builds the tiny and the judgment-heavy ones itself, and checks each worker's units. It then reviews the result with swe:code-review-core, fixes what needs no choice from you, and reviews again, up to 7 times; --no-review skips that. The first review also runs the project where that is safe, unless you say not to. Workers run on the vendor's fast tier, reviews on its smart tier, up to the session's model, at medium effort. When the review leaves nothing open, it makes one commit, never pushed; --no-commit, a skipped review, or a file that already held uncommitted changes leaves the work uncommitted. On a plan, --all builds every unfinished slice, and the context `findings` settles its open findings. Usage: /swe:implement [flags] [target …] [context]. User-invoked only."
 compatibility: "Workers need a subagent tool, else the session builds every unit; where it takes no model, workers and reviews use the session's. Tickets come through the skill swe:fetch-tickets, called by name, else a paste: GitHub needs gh or the public API; Azure DevOps a work-item MCP tool or az. The review runs the skill swe:code-review-core, called by name in a subagent, or inline without one; unreachable, the review is skipped. Hosts that ignore disable-model-invocation lose the user-only guarantee."
 
 # ── Non-spec extensions, honored by Claude Code and GitHub Copilot ──
@@ -103,6 +103,21 @@ argument-hint: "[--all] [--worker-model <name>] [--worker-effort <level>] [--rev
 #   keeps the app working. Each cost the user a follow-up round. Findings
 #   deferred as "in the tree before this run" are not asked: the run didn't
 #   cause them.
+# - What the review can't settle goes to `Check by hand:` in the report and to
+#   a plan section of its own, not to the open findings: only the user can
+#   settle it, so it must neither start the findings pass nor put off the
+#   screens. It doesn't hold the commit either, since some of it can't be
+#   checked for days. The list used to stay in the review's own report, which
+#   the user never sees, so a run could end clean without mentioning it.
+# - The loop passes --observe, and there is no flag to turn that off: a
+#   sentence from the user or the repo's instructions is enough. Later reviews
+#   get it only after a fix that touches what was seen, since a look pays for
+#   the project's startup each time, and never looking again would commit a
+#   visible fix unchecked.
+# - Tickets and conversations reach the review as a request file, so its Spec
+#   reviewer runs for them too. It hunts no scope creep there: the review
+#   reads every uncommitted change, so unrelated edits would be reported
+#   against a short request.
 # - A check that needs access the user must grant is tried once and then
 #   recorded as an open finding. A slice's simulator check timed out while
 #   the user was away, the step stayed open, and the findings run started
@@ -116,11 +131,17 @@ argument-hint: "[--all] [--worker-model <name>] [--worker-effort <level>] [--rev
 #   finished UI plan was "show me screenshots of the changes". It runs at
 #   the plan's end, not per slice. --all captures even with open findings:
 #   its first run skipped the screens over them without saying so, and the
-#   user never saw any. It names no browser tool: hosts differ
-#   (a browser pane, Playwright MCP, playwright-cli, an in-app browser, or
-#   none on a bare CLI), so it uses what the host has and reports `not
-#   captured` without one. How to start and sign in to the app are the
-#   repo's facts, read from its instructions, never kept in the skill.
+#   user never saw any. It covers any visual output, not web pages alone: a
+#   rendered document, a chart, and a 3D model are captured too. It names no
+#   tool as required: hosts differ (a browser pane, Playwright MCP,
+#   playwright-cli, a simulator, or none on a bare CLI), so it uses what the
+#   repo or the host has and reports `not captured` without one. How to start
+#   and sign in to the app are the repo's facts, read from its instructions,
+#   never kept in the skill.
+# - references/look-rules.md is a copy of code-review-core's, whose observer
+#   runs projects under the same rules as the screens step, and a skill reads
+#   no file outside its own directory. The check script fails when the two
+#   differ, so edit both together.
 # - A slice is shown with the plan's total (`slice 2 of 3`), at the start and
 #   in the report, so the user sees how far along the plan is without opening
 #   it. Commands keep the bare number: it is an argument.
@@ -316,7 +337,7 @@ With `--all`, read `references/all-slices.md` now and follow it in place of the 
 A unit is one piece of work small enough to build and check in one go.
 
 - **A plan's open findings**, when the source is a plan with numbered steps and the context asks for its open findings and names no slice or step: read `references/findings-pass.md` and follow it from here to the report. A context that also names a slice or steps builds those alone: list that with the cautious readings.
-- **Any other plan with numbered steps**: each step not marked `Done:` is a unit, in the plan's order, as written. Entries under its `## Open findings` are not units here. When the plan has slices and the context names none, build the first slice with an unfinished step and stop there. When the run builds one slice, tell the user before building, on a line of its own: `Building slice <n> of <total>: <name>`. Here and in the report, `<total>` counts every slice in the plan, the built ones included. A slice's steps are the ones under its heading, or the ones tagged with its number. A step is marked only once its work is committed (step 8), so an unmarked step's work may already be in the tree or in a commit. Don't rebuild that work: run step 4 on what is there and build only what is missing. When it passes and is already committed, mark the step as step 8 says.
+- **Any other plan with numbered steps**: each step not marked `Done:` is a unit, in the plan's order, as written. Entries under its `## Open findings` and `## Check by hand` are not units here. When the plan has slices and the context names none, build the first slice with an unfinished step and stop there. When the run builds one slice, tell the user before building, on a line of its own: `Building slice <n> of <total>: <name>`. Here and in the report, `<total>` counts every slice in the plan, the built ones included. A slice's steps are the ones under its heading, or the ones tagged with its number. A step is marked only once its work is committed (step 8), so an unmarked step's work may already be in the tree or in a commit. Don't rebuild that work: run step 4 on what is there and build only what is missing. When it passes and is already committed, mark the step as step 8 says.
 - **Anything else**: read the code the work lands in, then list the units in a message before building: numbered, in build order, each with what it does, the files it touches, and the check that shows it done. Each unit builds only on code that exists or an earlier unit makes. Write no plan file.
 
 **Group the units.** A group is a run of consecutive units that one worker builds. Take the units in order: a unit joins the current group when it names a file the group's units already name, or a file in the same directory as one, and otherwise starts the next group. A unit is a group of its own when it is large (it adds a new component, or names a long list of files), or when you will build it yourself as step 3 says. A group holds at most 4 units.
@@ -492,11 +513,13 @@ This step applies only when the source is a plan with numbered steps.
 **Open findings.** Before the report, whether or not step 6 committed, append one line to the plan's `## Open findings` section for each of these, adding the section at the end of the plan when it has none:
 
 - every deferred and every unfixed entry of the review's ledger, apart from those the user chose to leave;
-- every noted entry the review reported under `## Correctness` or `## Spec`; a noted entry reported only under `## Standards` stays in the report alone;
+- every noted entry the review reported under `## Correctness`, `## Spec`, or `## Observed`; a noted entry reported only under `## Standards` stays in the report alone;
 - every defect a worker listed under Noticed that this run left as it is;
 - every check not run for want of access, as `[decide]`, with the access it needs and the step it checks.
 
 A line is `- <YYYY-MM-DD>, <the commit's short sha | uncommitted>: [<kind>] ` followed by the entry as the report's list gives it, its `Recommend:` sentence included, and for a worker's item by `<the defect> (<file:line>). Noticed while building. Recommend: <your recommendation>`, worded as `references/review-loop.md` says under *Record for the report*. The kind is `decide` when the fix needs the user's choice, as every deferred entry's does; otherwise `fix` when you recommend a change, and `leave` when you recommend none. Leave out an entry the section already holds, and change nothing else there.
+
+**Checks by hand.** Before the report, whether or not step 6 committed, append each entry of the review block's `Check by hand:` list to the plan's `## Check by hand` section, as `- <YYYY-MM-DD>, <the commit's short sha | uncommitted>: <the entry>`. When the plan has no such section, add it after `## Open findings`, or at the plan's end. Leave out an entry the section already holds: the same criterion, or the same look. Remove an entry when a look of this run settled it, or when the user says they checked it, in this conversation or a later one, and remove the heading with the last entry. The section doesn't count as open findings: it neither calls for the `To settle` block nor puts off the screens.
 
 **Marks.** When step 6 committed, mark the plan before the report. When it didn't, marking outlasts the report: the commit is then the user's, made by them or by a skill they invoke later in this conversation, and you still don't make it.
 

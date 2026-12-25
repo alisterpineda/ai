@@ -6,7 +6,7 @@ When the plan has no `## Open findings` section, or the section holds no entry, 
 
 ## Step 2: settle the units
 
-The entries are the source, and the plan's steps are not units.
+The entries are the source, and the plan's steps are not units. The entries under the plan's `## Check by hand` are not entries of this pass.
 
 1. **Read every entry and the code at its site.** An entry's kind is the word in brackets after its date and commit: `decide`, `fix`, or `leave`. Give an entry that has no kind, or no `Recommend:` sentence, the ones step 8 would give it now.
 2. **Set aside the stale entries.** An entry is stale when the code no longer holds its defect: the site is gone, or the code there already does what the entry asks.
@@ -24,7 +24,7 @@ A delegated unit's brief holds the entry and the user's answer to it, word for w
 
 ## Step 5: review
 
-The source is the entries and the user's answers, which is no file: the review gets no `--spec` and no `--slice`. A finding whose fix would go against one of those answers needs the user's choice.
+The source is the entries and the user's answers, which is no file, and no request file is written for them: the review gets no `--spec` and no `--slice`. A finding whose fix would go against one of those answers needs the user's choice.
 
 ## Step 8: update the plan
 
@@ -32,11 +32,12 @@ Before the report:
 
 - remove each stale entry, and each entry the user chose to leave;
 - append this run's own open findings, as step 8 says;
+- add and remove entries under `## Check by hand`, as step 8 says;
 - mark no step.
 
 Remove a unit's entry once a commit holds its change, as step 8 says for a step's mark: a unit whose check failed keeps its entry, and so does one whose change is still uncommitted, until the user's commit in this conversation.
 
-When the section holds no entry, remove its heading too.
+When `## Open findings` holds no entry, remove its heading too.
 
 ## Step 7: report
 

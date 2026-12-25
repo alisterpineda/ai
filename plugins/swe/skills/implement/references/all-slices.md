@@ -2,6 +2,8 @@
 
 Build every unfinished slice of a plan, one at a time, each in its own subagent, the **slice runner**. You are the coordinator: you start the runners, check what each one leaves, and carry its questions to the user. You build, review, fix, and commit nothing yourself. `SKILL.md`'s invariants hold here; its steps 2 to 8 are the runners', except where this file sends you to one.
 
+The runners can't see what the user says here. When the user says, before the run, during it, or after its summary, that they checked an entry under the plan's `## Check by hand`, remove it yourself, as `SKILL.md` step 8 says.
+
 ## 1. Check that the run can start
 
 Take these in order. A stop changes nothing, and its message gives the reason.
@@ -32,6 +34,7 @@ Record `git rev-parse HEAD`. Write the user this line, before the call that star
 - this line, filled in: `Read <absolute path of this skill's SKILL.md> from line <n> to the end with your file-reading tool.` `<n>` is the number of the line that holds the heading `# Implement` and nothing else, which you look up in the file before the first runner: the lines above it are notes for the maintainers;
 - the repository's absolute path, to work from;
 - the arguments: the worker and review flags this run was given, the plan's absolute path, `slice <n>`, and any other context;
+- when the user said in this conversation not to run the project, that they did: the runner can't see it;
 - the number its first question takes, one after the last question in this conversation.
 
 The runner's result opens with a `Status:` line:
@@ -84,6 +87,18 @@ Deferred:
 Unfixed:
 - Slice <n>: <the entry, its recommendation included>
 
+Check by hand:
+- Slice <n>: <the entry>
+
+Observer:
+- Slice <n>: <the runner's `Observer:` line, without its label>
+
+Not reviewed:
+- Slice <n>: <the runner's `Not reviewed:` line, without its label>
+
+Observer's notes:
+- Slice <n>: <the note>
+
 <when the plan's section holds entries: Open findings: <n> in <plan path>>
 
 <when every slice was built: the Screens block, as `references/screens.md` gives it>
@@ -93,7 +108,7 @@ Unfixed:
 <the command blocks that apply, below>
 ````
 
-The `Built:` line counts this run's slices alone. The lists hold every entry the runners reported under those labels, one bullet each. Command blocks, in this order:
+The `Built:` line counts this run's slices alone. The lists hold every entry the runners reported under those labels, one bullet each, `Observer:` and `Not reviewed:` included: `Observer:` has one bullet for every slice that was reviewed. Leave out of `Check by hand:` what a later slice's look settled: the plan's `## Check by hand` section shows which are left. Command blocks, in this order:
 
 - When the run stopped with slices left:
 

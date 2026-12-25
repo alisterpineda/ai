@@ -23,7 +23,7 @@ Status: question
 
 Stopped at: <the step of the skill, and the unit or review>
 Tree state: <the absolute path of the file step 2 recorded, or: not recorded yet>
-Done so far: <each unit: passed, in progress, or not started; then the review ledger, when a review has run>
+Done so far: <each unit: passed, in progress, or not started; then, when a review has run: the review ledger, how many findings each review confirmed, the criteria's results, what is left to check by hand, each review's `Observer:` line and observer's notes, the last report's `Not reviewed:` line, and the rewritten files>
 ```
 
 The end of the slice:

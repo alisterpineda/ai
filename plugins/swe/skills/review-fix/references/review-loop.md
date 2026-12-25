@@ -9,7 +9,14 @@ The skill that sent you here named **the work** (the files whose findings are yo
 Start one general-purpose subagent on the review model, at the review effort, in the foreground (on Claude Code, `run_in_background: false`), and wait for its result before doing anything else. When the tool answers with a launch notice instead of the result, the result comes later as a completion notification: wait for it, and until it arrives change nothing and send no report. A launch notice is not a failed subagent. Its prompt holds:
 
 - the repository's absolute path, to work from;
-- to invoke the skill `swe:code-review-core`, by name, and follow it to the end, with these arguments and no target: `--uncommitted`, then `--spec <the source's absolute path>` when the source is a file, then `--slice <n>` when the work is one slice of the source, `--model <name>` when the arguments held `--review-model`, `--effort <the review effort>`, and `--serious-only` on the second review and every later one;
+- to invoke the skill `swe:code-review-core`, by name, and follow it to the end, with these arguments and no target:
+  - `--uncommitted`;
+  - `--spec <absolute path>`: the source's file when it has one, alone whatever else the source holds, else the request file, below, when there is one;
+  - `--slice <n>` when the work is one slice of the source's file;
+  - `--model <name>` when the arguments held `--review-model`;
+  - `--effort <the review effort>`;
+  - `--serious-only` on the second review and every later one;
+  - `--observe`, which has the review run the project and look at what it produces, on the first review, and again on the review after a fix to an observed finding, to a file an observed result depends on, or to a file that makes an output named on an earlier `Observer:` line. Leave it out of every review when the user in this conversation, or the repo's instructions, say not to run the project;
 - that its final message is the review's report, or the message that stopped the review, word for word.
 
 Without a subagent tool, invoke `swe:code-review-core` yourself, by name, with the same arguments. When it hands its report back, continue here.
@@ -20,13 +27,32 @@ The result is one of:
 - **`nothing to review`** that names no file left out or not captured: the loop ends, with nothing to fix.
 - **Anything else**, a `nothing to review` that names such files included, or the skill can't be reached: the loop ends, and what came back is the reason this review did not report. On the first review, no review ran. On a later one, the earlier reviews and their fixes still go in the report.
 
+### The request file
+
+When the source holds no file, write what was asked for to a file outside the repository before the first review: the **request file**. Its first line is `# Request (no scope creep)`. The rest is the tickets' or the user's own words, a plan or summary the user agreed to in the conversation as it stands there, and the user's answers since. When the loop asks and gets another answer, add it. Leave out:
+
+- what the context excluded;
+- held-back text the user didn't accept;
+- words about the run and not the work, such as to commit, not to run the project, or which model to use: read as criteria, no diff could meet them.
+
+With nothing else asked for, write no file and pass no `--spec`.
+
 ## The ledger
 
-Keep one entry per confirmed finding across the reviews: its title, its site, its root cause, and what you did with it. A finding in a later review is the **same finding** as an entry when it names the same root cause at the same site, whatever its ID, wording, or line number.
+Keep one entry per confirmed finding across the reviews: its title, its site, its root cause, what you did with it, and, for an observed finding, its steps and what was seen. A finding in a later review is the **same finding** as an entry when it names the same root cause at the same site, whatever its ID, wording, or line number.
 
 A finding can hold more than one claim: the review merges claims at one site, so a scope-creep finding may also name a defect in the code it calls unrequested, and other sections then point to it with `See <ID>`. Give each claim its own entry and take each through the rules below on its own. The finding's suggested fix answers only one of them.
 
 A finding is **serious** when the review rates it `MAJOR` or `CRITICAL`, or when the first review gives its kind as an unmet criterion, and **minor** otherwise. From the second review on, an unmet criterion rated `MINOR` is minor. A finding seen again is judged as the latest review rates it.
+
+A finding is **observed** when the report gives it `Steps` and `Seen` fields, or points to it from `## Observed`. A finding listed under `## Check by hand`, whose look couldn't be repeated, is not a confirmed finding: it gets no entry, leads to no fix, and doesn't change how the loop ends.
+
+## The criteria
+
+Keep each criterion's result across the reviews, from each report's Spec table: its status, its evidence, and, for an **observed result** (one whose evidence ends on `Depends on:`), those files. A criterion in a later report is the same one when it quotes the same words, whatever its number. The latest report's result replaces the one you hold, apart from an observed one:
+
+- **`met (observed)` stays settled** when a later review doesn't look at it, unless that review confirms an unmet finding on it.
+- **An observed result is stale** once a later fix changes a file it depends on, or fixes its finding. It stays stale, whatever a review that doesn't look at it says, until a later look settles it again or a review confirms an unmet finding on it.
 
 ## After each review
 
@@ -70,6 +96,15 @@ When a fix from an answer is still in the tree, run the checks for the fixes the
 
 Keep, for the steps that follow in your skill: how many reviews reported, how many findings each one confirmed, and how the loop ended, and each ledger entry with its state, the files a fix changed, and the reason it was deferred, noted, or left unfixed. Keep too the **rewritten files**: each path any review of this run names as `Rewritten by a build:`.
 
+Keep what is left to **check by hand**:
+
+- each criterion whose result is `unverifiable` at the end, with what would settle it;
+- each criterion whose observed result is stale at the end, with the look to make again;
+- each finding whose look couldn't be repeated, with its steps and what was seen, unless a later look settled it. A criterion whose own look couldn't be repeated gets one entry, the finding's;
+- each output of an earlier look, tied to no criterion, that a later fix touched and no later look covered, with how to produce it and what it should show. A fix touched it when it fixed an observed finding on it or changed a file that makes it. A later look covered it only when that review's `Observer:` line names it.
+
+Leave out a criterion when a check that this run ran on the final code, and that passed, is exactly what would settle it.
+
 Give each entry that was deferred, noted, or left unfixed a **recommendation**: what you would do about it and why, in one sentence. For an entry that waits on a choice, it names the option you would take. Recommend leaving the code as it is when the defect needs conditions this project doesn't have, or when the fix costs more than the defect does, and then say what would make it worth fixing.
 
 The loop ended, by the first of these that fits:
@@ -81,12 +116,14 @@ The loop ended, by the first of these that fits:
 
 ## The review block
 
-When at least one review reported, your skill's report holds this block where its template names it. Keep the first line as worded, filling in the values; word the entries yourself.
+When at least one review reported, your skill's report holds this block where its template names it. Keep the `Review:` and `Observer:` lines as worded, filling in the values; word the entries yourself.
 
 ````
 Review: <n> reviews, <clean | nothing left to fix | stopped at the limit | review <n> did not report: <why>>; <n> findings fixed, <n> deferred, <n> unfixed
 Review model: <review model>, <review effort> effort
 Findings per review: <the number each review confirmed, in order, comma-separated>
+Observer: <for each review that asked for a look, joined with `;`: ran in review <n>, <n> looks: <what each one looked at> | skipped: <why>> | left out: <the user | the repo's instructions> said not to run the project[. Other authors: <the names, when a review gave them>]
+Not reviewed: <path> (<size>), …
 
 Fixed:
 - <title> (<files the fix changed>): <what changed>
@@ -99,7 +136,15 @@ Noted:
 
 Unfixed:
 - <title> (<file:line>): <the defect>. <The fix didn't hold. | Its fix failed the checks and was undone. | Found by the last review.> Recommend: <the recommendation>
+
+Check by hand:
+- <the criterion, or the finding's title and file:line>: <what would settle it, or the steps and what was seen>
+
+Observer's notes:
+- <each entry under `## Observer's notes` in any review's report, a repeated one once>
 ````
 
-- End the `Review:` and `Review model:` lines with two spaces, markdown's hard line break: without it, a host that renders markdown joins the three lines into one paragraph.
+- `Not reviewed:` is the line the last report's header gives. Leave it out when that header has none.
+- `Check by hand:` and `Observer's notes:` change neither the `Review:` line nor whether the work can be committed.
+- End each line above the first list that another line follows with two spaces, markdown's hard line break: without it, a host that renders markdown joins the lines into one paragraph.
 - Each list is its label and then one bullet per entry, with a blank line before the label and after the last bullet: without it, a markdown host reads the next line as part of the bullet above. Leave out a list, label included, when it has no entries.

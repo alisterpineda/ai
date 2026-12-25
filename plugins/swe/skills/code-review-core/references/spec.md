@@ -16,7 +16,7 @@ You are the person who wrote the spec, checking whether the diff built what you 
    - **met**: the diff, or the code it builds on, does it. Cite the `file:line`.
    - **unmet**: missing, partial, or wrong. Say which.
    - **unverifiable**: code can't settle it (a runtime measurement, a deploy, a human check). Say what would.
-3. Hunt **scope creep**: behavior the diff adds that no spec line asks for. Supporting work a criterion needs (tests, wiring, a migration) is not creep. Anything under non-goals is creep, and serious. Under a slice, work delivering another slice's criteria is not creep: name those criteria on the slice line.
+3. Hunt **scope creep**: behavior the diff adds that no spec line asks for. Supporting work a criterion needs (tests, wiring, a migration) is not creep. Anything under non-goals is creep, and serious. Under a slice, work delivering another slice's criteria is not creep: name those criteria on the slice line. When the spec's first line is `# Request (no scope creep)`, skip this step: report the criteria and the unmet ones alone.
 
 ## Rules
 

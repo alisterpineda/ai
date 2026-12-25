@@ -57,6 +57,11 @@ compatibility: "Spawns parallel subagents where the host has a subagent tool, an
 #   running instance and one fingerprint of the tree. A host may stop what the
 #   observer left running when it ends (Claude Code does), so the verifier
 #   gets the commands that started it.
+# - references/look-rules.md has an identical copy in /swe:implement, whose
+#   screens step runs projects under the same rules, and a skill reads no file
+#   outside its own directory. It speaks to "you" and names neither the
+#   observer nor the review for that reason. The check script fails when the
+#   two differ, so edit both together.
 user-invocable: false
 ---
 
@@ -162,7 +167,7 @@ Axes: Correctness, Standards, Spec (<spec path, or the ticket URL it was fetched
 Standards sources: <the Standards reviewer's Sources line>.
 Intent: <N commit messages | none: <scope> have no commit messages>.
 Reviewers: <the model reviewers and verifiers ran on>, <the level they ran at | the session's> effort.
-Observer: ran, <n> looks | skipped: <why> | not asked for
+Observer: ran, <n> looks: <what each one looked at> | skipped: <why> | not asked for
 Other authors: <names>. Run instructions they changed were taken from <base>.
 Snapshot: <path>
 Not reviewed: <path> (<size>), …
