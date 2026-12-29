@@ -1,7 +1,7 @@
 ---
 # ── Portable (agentskills.io spec) ──
 name: plan
-description: "Write an implementation plan: how to build a spec, GitHub issues, Azure DevOps work items, or what the conversation agreed, worked out against the real code, with outside APIs checked against official docs. One file, under .scratch/ (or an existing, gitignored .local/) unless the repo's instructions name a location: goal, acceptance criteria, decisions, cautious readings, checks, slices only for work bigger than one session or when asked, and numbered steps that each name their criteria, files and symbols, the test to write first, and the check that shows the step is done. Asks only about choices that change behavior a user could observe: before drafting, and again only when a review finding needs one. A subagent reviews the plan, up to 5 times. Research runs on the vendor's fast tier, reviews on its smart tier, up to the session's model, at medium effort. Changes no code. Usage: /swe:plan [--review-model <name>] [--review-effort <level>] [target …] [context]. User-invoked only."
+description: "Write an implementation plan: how to build a spec, GitHub issues, Azure DevOps work items, or what the conversation agreed, worked out against the real code, with outside APIs checked against official docs. One file, under .scratch/ (or an existing, gitignored .local/) unless the repo's instructions name a location: goal, acceptance criteria, decisions, cautious readings, checks, slices only for work bigger than one session or when asked, and numbered steps that each name their criteria, files and symbols, the test to write first, and the check that shows the step is done. Asks only about choices that change behavior a user could observe: before drafting, and again only when a review finding needs one. Subagents review the plan, up to 5 times. Research runs on the vendor's fast tier, reviews on its smart tier, up to the session's model, at medium effort. Changes no code. Usage: /swe:plan [--review-model <name>] [--review-effort <level>] [target …] [context]. User-invoked only."
 compatibility: "Tickets come through the skill swe:fetch-tickets, called by name, else a paste: GitHub needs gh or the public API; Azure DevOps a work-item MCP tool or az. Research, the ticket fetch, and the review run in subagents, or inline on hosts without one. Official docs need web access; without it the facts they would settle are listed as unverified. Hosts that ignore disable-model-invocation lose the user-only guarantee."
 
 # ── Non-spec extensions, honored by Claude Code and GitHub Copilot ──
@@ -47,15 +47,24 @@ argument-hint: "[--review-model <name>] [--review-effort <level>] [target …] [
 #   lines the evals match, and is left out when no subagent ran a review:
 #   the `Review:` line already says `inline`.
 # - The review limit is 5, a budget and not a stop for a runaway loop as in
-#   implement. Over 14 plans in one repo, 12 hit the old limit of 3 with the
-#   third review still finding 1 to 7 defects, and two taken to 6 by hand
-#   never ended clean. Serious defects came at a flat rate (12 across the
-#   second reviews, 14 across the third): each fresh reviewer samples a
-#   different part of the plan. So no severity rule ends the loop: all 4
-#   plans whose second review found nothing serious got a serious finding in
-#   the third. For the same reason the last review's findings are fixed,
-#   where implement leaves them unfixed. `Findings per review:` in the report
-#   shows whether 5 is the right budget.
+#   implement. While any fix led to another review, 47 of 58 plans in one
+#   repo hit it, and of the 42 with 9 steps or more one ended clean. So
+#   findings carry code-review-core's severities, and from the second review
+#   on only a serious one leads to another review, as in implement and
+#   review-fix. references/reviewer.md defines the severities for a plan.
+# - The severity rule has a price: each fresh reviewer samples a different
+#   part of the plan, so serious defects also turn up late. Of 12 plans that
+#   reached a fourth review, 5 had one in the fifth. About three quarters of
+#   the later findings that could be traced were on text from the first
+#   draft, so review 1 runs two reviewers at once, split by check as
+#   code-review-core splits its own. In 14 recent plans the behavior checks
+#   gave about two thirds of the findings.
+# - Two differences from implement's loop are deliberate. Later minor
+#   findings are fixed and not noted: a plan edit is cheap, and a note in the
+#   report never reaches the builder. The last review's serious findings are
+#   fixed and not left unfixed: implement reviews what the plan builds.
+# - `Findings per review:` and how the loop ended, in the report, show
+#   whether loops now end sooner.
 # - Step 5's rules on test data, shared test state, and the existing tests a
 #   step breaks come from those reviews: the three made up about a quarter of
 #   the findings after review 1.
@@ -64,10 +73,9 @@ argument-hint: "[--review-model <name>] [--review-effort <level>] [target …] [
 #   repo every loop ran all 5 reviews, and those were most of the later
 #   findings, while /swe:implement's checks catch a broken test anyway: the
 #   build fails and the worker fixes it. The review's budget goes to the
-#   defects that cause a wrong build. No severity exit came with it, for
-#   the reason the review limit's note gives. references/reviewer.md says so,
-#   since the charter is all the reviewer reads, and implement's worker.md
-#   says which broken tests a worker may update.
+#   defects that cause a wrong build. references/reviewer.md says so, since
+#   the charter is all the reviewer reads, and implement's worker.md says
+#   which broken tests a worker may update.
 # - The layout fixes a step's first line, the Do sub-bullet, line wrapping,
 #   and when code is fenced, and the report fixes its fence, path, and
 #   cautious-readings list, because 23 plans and 20 reports in one repo
@@ -238,13 +246,13 @@ Delivers criteria <numbers>: <what it delivers end to end>
 
 ## 6. Review
 
-Review the plan up to 5 times. Each review starts a fresh subagent in the foreground (on Claude Code, `run_in_background: false`), on the review model at the review effort. Its prompt gives the absolute path of `references/reviewer.md`, to read first and follow exactly; the plan's path; the spec's path when the source is a spec; and the criteria in scope when a context narrowed them.
+Review the plan up to 5 times, with fresh subagents in the foreground (on Claude Code, `run_in_background: false`), on the review model at the review effort. Review 1 starts two reviewers together, in one message: one whose prompt says `Checks: behavior`, one whose prompt says `Checks: code`. Wait for both, then treat their findings as one review's, a defect both report counting once. Each later review starts one reviewer, with no `Checks:` line. Every reviewer's prompt gives the absolute path of `references/reviewer.md`, to read first and follow exactly; the plan's path; the spec's path when the source is a spec; and the criteria in scope when a context narrowed them.
 
-Without a subagent tool, or when one fails, run the charter yourself as a separate pass: re-read the plan, the source, and the code from scratch, leaning toward finding problems, since you wrote the plan. Say in the report that the review ran inline.
+Without a subagent tool, or when one fails, run the charter yourself as a separate pass, for the checks that reviewer had: re-read the plan, the source, and the code from scratch, leaning toward finding problems, since you wrote the plan. Say in the report that the review ran inline.
 
-Check each finding against the code and the plan. Fix the plan for each that holds; record each that doesn't, with the reason. A finding whose fix needs a choice that changes behavior a user could observe goes to the user as in step 4, one batch per review, and you apply the answers. When the context handed the choices to you, settle it as step 4 says instead.
+Check each finding against the code and the plan, and correct its severity where the *Severity* section of `references/reviewer.md` rates it otherwise. A finding is **serious** when it is `MAJOR` or `CRITICAL`. Fix the plan for each finding that holds, whatever its severity; record each that doesn't, with the reason. A finding whose fix needs a choice that changes behavior a user could observe goes to the user as in step 4, one batch per review, and you apply the answers. When the context handed the choices to you, settle it as step 4 says instead.
 
-Review again when this review fixed anything. Stop when a review fixes nothing, or after review 5. The last review's findings are fixed like any other's; a finding still unresolved then is unfixed.
+Review again when review 1 fixed anything, or when a later review fixed a serious finding. Otherwise stop, and stop after review 5 in any case. The last review's findings are fixed like any other's; a finding still unresolved then is unfixed.
 
 ## 7. Report
 
@@ -253,7 +261,7 @@ Your final message is this template, sent as plain markdown with no code fence a
 ````
 Plan: <path>
 <n> criteria, <n> steps[, <n> slices]; <n> decisions, <n> cautious readings.
-Review: <n> reviews[, inline], <clean | stopped at the limit>; <n> findings fixed, <n> rejected, <n> unfixed.
+Review: <n> reviews[, inline], <clean | nothing serious found | stopped at the limit>; <n> findings fixed, <n> rejected, <n> unfixed.
 <when a subagent ran a review: Review model: <review model>, <review effort> effort>
 Findings per review: <the number each review reported, in order, comma-separated>
 
@@ -278,7 +286,8 @@ To build it:
 ````
 
 - End each line from `Plan:` through `Findings per review:` with two spaces, markdown's hard line break: without it, a host that renders markdown joins those lines into one paragraph.
-- The loop ended `clean` when the last review led to no fix, and `stopped at the limit` when review 5 still led to one.
+- The two reviewers of review 1 count as one review, on the `Review:` line and in `Findings per review:`.
+- The loop ended `clean` when the last review led to no fix, `nothing serious found` when it led only to fixes of `MINOR` findings, and `stopped at the limit` when review 5 still fixed a serious one.
 - `<path>` is the plan's path relative to the current directory, or the absolute path when the plan sits outside it. `<absolute path>` is always the plan's absolute path, so the command works when pasted in another directory or worktree.
 - `Slices:` lists every slice in the plan's order. Leave it out when the plan has none.
 - List every cautious reading, in the plan's order and without bold labels. Leave out `Cautious readings:`, `Decided for you:`, or `Unfixed:`, with its bullets, when there are none.
