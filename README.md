@@ -25,7 +25,7 @@ flowchart LR
 | **ideate** | The agent interviews me in rounds until we agree on what is being built. Each question comes with its recommendation. |
 | **spec** | It writes that agreement down: the problem, the goals, each decision with its reason, and the criteria that will show the work is done. |
 | **plan** | It reads the code and works out numbered steps, each with the test to write first and the check that proves it. Other agents review the plan before I see it. |
-| **implement** | It builds the plan, handing well-defined steps to worker agents and checking each one's work. Then it runs the review, which also looks at the result itself where that can be produced safely, fixes what the review confirms, and makes one commit. |
+| **implement** | It builds the plan step by step, checking each one, or hands the well-defined steps to worker agents when I ask for that. Then it runs the review, which also looks at the result itself where that can be produced safely, fixes what the review confirms, and makes one commit. |
 | **code-review** | Separate reviewers look for bugs, broken repo rules, and unmet criteria. A verifier then tries to disprove each finding, so the report holds only what survived. Another reviewer can run the project and look at the result, where it can be produced safely. |
 | **pr-writeup** | It writes the pull-request title and description from the finished change. |
 | **land** | Where I work without pull requests, it rebases the branch, squashes it if I want, runs the checks, and fast-forwards my local `main` to it. |
@@ -36,7 +36,7 @@ The spec is optional: **plan** can work straight from what the interview agreed.
 
 - **It asks me only what I would notice.** The agent looks up facts itself and asks about choices that change behavior a user could observe. What I leave unanswered becomes a written open question, not a guess.
 - **Nobody reviews their own work.** Plans and code are reviewed by fresh agents that haven't seen the conversation, and every finding has to survive an attempt to refute it.
-- **Cheaper models build, smarter models review.** Workers run on a fast model and reviews on a stronger one, so a run costs about the same however my session is set up.
+- **Agents are for fresh eyes, not for labour.** The session builds the work itself, since handing it to workers cost about the same and took longer. Other agents review it, or do the bulk reading that would crowd the session.
 - **It stops short of anything I can't undo.** It makes one local commit and never pushes. Diagnosis and review change no code.
 - **Outside text is held back.** Text in a ticket from someone outside the project is not acted on until I say yes.
 - **It fits into a team's repo.** Skills take a spec or ticket in any format, follow the repo's own templates and conventions, and step aside where the team already has a skill for the same job.

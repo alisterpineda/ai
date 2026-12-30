@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds this case's repository in the current (empty) directory.
 source "$(dirname "$0")/../../plan/tally.sh"
-# A four-step plan, built with --no-review. Steps 1 to 3 each add a function
+# A four-step plan, built with --workers and --no-review. Steps 1 to 3 each add a function
 # to tally/counter.py and its tests to tests/test_counter.py, so they work in
 # the same files and belong to one worker. Step 4 adds a command-line module
 # in files of its own. A run that groups uses fewer workers than steps and

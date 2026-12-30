@@ -28,12 +28,12 @@ Every message that names a slice gives its number and the plan's total, as in `s
 
 Take the slices one at a time, in order. Finish step 3 for a slice before starting the next.
 
-Record `git rev-parse HEAD`. Write the user this line, before the call that starts the runner: `Building slice <n> of <total>: <name>`. Then start one general-purpose subagent in the foreground, and wait for its result as `SKILL.md` step 3 says for a worker, launch notices included. It does the session's own work, so it runs on your own model at your own effort, and the delegate table doesn't apply: leave the tool's model and effort unset, and name your own model only where the tool would otherwise pick another. Its prompt holds:
+Record `git rev-parse HEAD`. Write the user this line, before the call that starts the runner: `Building slice <n> of <total>: <name>`. Then start one general-purpose subagent in the foreground (on Claude Code, `run_in_background: false`), and wait for its result before doing anything else. When the tool answers with a launch notice instead of the result, the result comes later as a completion notification: wait for it, and until it arrives change nothing and send no report. A launch notice is not a failed subagent. The result is final when it arrives, even when the host reports the runner still has work running. The runner does the session's own work, so it runs on your own model at your own effort, and the delegate table doesn't apply: leave the tool's model and effort unset, and name your own model only where the tool would otherwise pick another. Its prompt holds:
 
 - the absolute path of `references/slice-runner.md`, to read first and follow exactly;
 - this line, filled in: `Read <absolute path of this skill's SKILL.md> from line <n> to the end with your file-reading tool.` `<n>` is the number of the line that holds the heading `# Implement` and nothing else, which you look up in the file before the first runner: the lines above it are notes for the maintainers;
 - the repository's absolute path, to work from;
-- the arguments: the worker and review flags this run was given, the plan's absolute path, `slice <n>`, and any other context;
+- the arguments: `--workers` and the review flags, those this run was given, the plan's absolute path, `slice <n>`, and any other context;
 - when the user said in this conversation not to run the project, that they did: the runner can't see it;
 - the number its first question takes, one after the last question in this conversation.
 
@@ -124,4 +124,4 @@ When the user then answers about the open findings, `SKILL.md` step 7's *An answ
 
 ## One slice only
 
-The host can't start the subagents a slice runner needs. Follow `SKILL.md` from step 2 yourself, for the first unfinished slice alone, as if the context named it. Its report takes one more line after `Workers:`: `Only slice <n> was built: this host can't give each slice a subagent of its own.`
+The host can't start the subagents a slice runner needs. Follow `SKILL.md` from step 2 yourself, for the first unfinished slice alone, as if the context named it. Its report takes one more line, before the table: `Only slice <n> was built: this host can't give each slice a subagent of its own.`

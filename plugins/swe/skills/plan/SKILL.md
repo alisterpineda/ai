@@ -72,10 +72,10 @@ argument-hint: "[--review-model <name>] [--review-effort <level>] [target …] [
 #   breaks, though step 5 still asks the plan to. On five large plans in one
 #   repo every loop ran all 5 reviews, and those were most of the later
 #   findings, while /swe:implement's checks catch a broken test anyway: the
-#   build fails and the worker fixes it. The review's budget goes to the
+#   build fails and the builder fixes it. The review's budget goes to the
 #   defects that cause a wrong build. references/reviewer.md says so, since
-#   the charter is all the reviewer reads, and implement's worker.md says
-#   which broken tests a worker may update.
+#   the charter is all the reviewer reads, and implement says which
+#   broken tests a build may update.
 # - The layout fixes a step's first line, the Do sub-bullet, line wrapping,
 #   and when code is fenced, and the report fixes its fence, path, and
 #   cautious-readings list, because 23 plans and 20 reports in one repo

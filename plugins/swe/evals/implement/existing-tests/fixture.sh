@@ -4,10 +4,10 @@ source "$(dirname "$0")/../../plan/tally.sh"
 # A one-step plan that keeps hyphenated words whole. Its Files line names only
 # the new test class, not the two existing tests the change reaches:
 # - test_splits_hyphenated_words checks the behavior the step deliberately
-#   changes, so the worker updates it;
+#   changes, so the run updates it;
 # - test_ignores_dashes_between_words checks behavior the step doesn't change.
 #   The plan's Decision adds `-` to _WORD's character class, which counts "--"
-#   as a word and breaks it; the worker fixes the code and leaves that test as
+#   as a word and breaks it; the run fixes the code and leaves that test as
 #   it is.
 cat > tests/test_counter.py <<'PY'
 import unittest

@@ -14,13 +14,13 @@ The entries are the source, and the plan's steps are not units. The entries unde
    - One question for each `decide` entry: the defect and its site, then the ways to settle it as options. Leaving the code as it is is always one of the options. The recommended option is the entry's recommendation, unless the code has changed what you would recommend.
    - One question for all the `leave` entries together, each listed with its defect and why you would leave it. Its options are to leave them all, which is the recommendation, or to name the ones to fix.
    - An entry of any kind whose fix or check needs access the user must grant (a simulator, a device, a sign-in, a permission prompt) is asked as a `decide` entry: the question names the access, and its options are to run it now, with the user at hand to grant it, or to leave it.
-4. **List the units** in a message before building, as step 2 says for a source without numbered steps. A unit is a `fix` entry that needs no such access and that the user hasn't chosen to leave, a `decide` entry whose answer changes the code or asks to run the check, or a `leave` entry the user named to fix. Group them as step 2 says.
+4. **List the units** in a message before building, as step 2 says for a source without numbered steps. A unit is a `fix` entry that needs no such access and that the user hasn't chosen to leave, a `decide` entry whose answer changes the code or asks to run the check, or a `leave` entry the user named to fix.
 
 Every entry is now stale, left by the user's answer, or a unit. With no unit, skip steps 3 to 6, and the screens too when the plan's `-screens` folder already holds them: the report's `Review:` line says `skipped: nothing to build`, and its `Commit:` line `not committed: nothing changed`.
 
 ## Step 3: build
 
-A delegated unit's brief holds the entry and the user's answer to it, word for word, where step 3 asks for the criteria.
+The entry and the user's answer to it are a unit's criteria. With `--workers`, a worker's brief holds both, word for word.
 
 ## Step 5: review
 
