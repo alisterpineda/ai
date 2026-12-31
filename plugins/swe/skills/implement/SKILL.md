@@ -300,6 +300,12 @@ argument-hint: "[--all] [--workers] [--review-model <name>] [--review-effort <le
 #   of a write-protected plugin folder. Most runners then read the file, and
 #   one stopped. The path is also why --all is a mode here and not a skill of
 #   its own, which could neither call this one nor read its files.
+# - A runner's prompt quotes the user's command and says that it asks for the
+#   commits, because Claude Code's auto mode blocked 4 of 16 runner commits
+#   whose prompt didn't, and none of the 3 whose prompt quoted the user
+#   allowing them. The likely cause: its check reads the user's CLAUDE.md,
+#   which can forbid unasked commits, and the runner's prompt, but not the
+#   files a runner reads, where the request was stated.
 # - --all needs three levels of subagents: runner, reviewer, and the review's
 #   own. Claude Code allows three by default, so nothing may add a level.
 #   Where only the review's own are missing, code-review-core runs its

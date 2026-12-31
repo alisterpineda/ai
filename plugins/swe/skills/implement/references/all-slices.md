@@ -33,6 +33,7 @@ Record `git rev-parse HEAD`. Write the user this line, before the call that star
 - the absolute path of `references/slice-runner.md`, to read first and follow exactly;
 - this line, filled in: `Read <absolute path of this skill's SKILL.md> from line <n> to the end with your file-reading tool.` `<n>` is the number of the line that holds the heading `# Implement` and nothing else, which you look up in the file before the first runner: the lines above it are notes for the maintainers;
 - the repository's absolute path, to work from;
+- this line, filled in with the command as the user typed it: `The user started this run with this command: /swe:implement <arguments>. It asks for one local commit per slice, of that slice's files alone, once its review leaves nothing open, and for no push.` Under it, quote word for word anything else the user said in this conversation about committing. Never word a permission the user didn't give;
 - the arguments: `--workers` and the review flags, those this run was given, the plan's absolute path, `slice <n>`, and any other context;
 - when the user said in this conversation not to run the project, that they did: the runner can't see it;
 - the number its first question takes, one after the last question in this conversation.
