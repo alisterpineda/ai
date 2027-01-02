@@ -62,7 +62,7 @@ The spec is optional: **plan** can work straight from what the interview agreed.
 | `/swe:review-fix` | Runs the same review-and-fix loop on work built another way, such as a prototype. |
 | `/swe:diagnose` | Finds a bug's root cause and offers a hand-off to `plan`. |
 | `/swe:code-review` | Reviews a diff, branch, or commit and reports verified findings. With `--observe`, it can also run the project and look at the result. |
-| `/swe:land` | Lands a branch on local `main` without a pull request, once the checks pass. It never pushes. |
+| `/swe:land` | Lands a branch on local `main` without a pull request, once the checks pass. It skips a check that already passed on the same content, or that reads nothing the branch changes. It never pushes. |
 | `commit-message` | Stages only the task's files and writes the commit message. |
 | `pr-writeup` | Writes a PR title and description for pasting. |
 

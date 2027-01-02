@@ -1,7 +1,7 @@
 ---
 # ── Portable (agentskills.io spec) ──
 name: land
-description: "Land a local branch on the local default branch without a pull request: rebase it, squash its commits or keep them, run the project's checks on the result, then fast-forward the default branch to it. Works from a worktree or a plain checkout, and never makes a merge commit or pushes. Asks before committing uncommitted work, and whether to squash when a branch has several commits and you didn't say. Usage: /swe:land [squash | keep commits] [branch]. User-invoked only."
+description: "Land a local branch on the local default branch without a pull request: rebase it, squash its commits or keep them, run the project's checks that the result still needs, then fast-forward the default branch to it. Works from a worktree or a plain checkout, and never makes a merge commit or pushes. Asks before committing uncommitted work, and whether to squash when a branch has several commits and you didn't say. Usage: /swe:land [squash | keep commits] [branch]. User-invoked only."
 compatibility: "Needs git. The commits it makes run the skill swe:commit-message, called by name, or follow the repo's own commit conventions when it is unreachable. Hosts that ignore disable-model-invocation lose the user-only invocation guarantee."
 
 # ── Non-spec extensions, honored by Claude Code and GitHub Copilot ──
@@ -39,11 +39,18 @@ argument-hint: "[squash | keep commits] [branch]"
 #   PowerShell can't parse.
 # - It has no guard for repos that use pull requests: typing the command is
 #   the decision, and nothing leaves the machine.
+# - Checks are skipped only with proof. Running all of them every time made the
+#   user stop two landings in a row: one on a `main` that hadn't moved, minutes
+#   after the same checks, and one that only changed notes. In a third, `main`
+#   had moved, and the full run found six failures the rebase had caused, so a
+#   rebase that brings commits in voids an earlier pass.
+# - The selector is given <main> because one that compares with its own last
+#   pass runs everything in a new worktree, which has no pass on record.
 ---
 
 # Land
 
-Get a branch's commits onto the local default branch in a straight line, with the project's checks passing on exactly what lands.
+Get a branch's commits onto the local default branch in a straight line, with each of the project's checks run on exactly what lands, or proven to hold for it.
 
 ARGUMENTS: $ARGUMENTS
 
@@ -113,10 +120,18 @@ This step is done when `git log --oneline <main>..<branch>` lists exactly the co
 
 ## 4. Check
 
-Find the project's checks (test, lint, typecheck, build) in the repo's instructions, package scripts, Makefile, or CI config. Run all of them in the branch's checkout, every time, whatever passed earlier in the conversation.
+Find the project's checks (test, lint, typecheck, build) in the repo's instructions, package scripts, Makefile, or CI config. Skip a check only on one of these proofs, and run every other one in the branch's checkout. When you doubt a proof, run the check.
 
-- **All pass**: when step 3 resolved a conflict no check exercises, try the merged code yourself. Then go to step 5.
+- **It already passed on this content**: you saw it pass earlier in this conversation, and nothing it reads has changed since. An edit, a file left out of the commits, and a commit the rebase brought in are changes; committing or squashing the same content is not. Passes of a check's parts add up: when a full run failed in one test file only, and a fix to that file alone made it pass, the whole check is proven.
+- **It reads nothing the branch changes**: no file in `git diff --name-only <main> <branch>` can affect its result. Go by what the check reads, not by the kind of file: some repos lint or test their Markdown.
+
+Where the repo's instructions say which checks a change needs, follow them. When the repo has a command that picks the tests a change affects, run that, with `<main>` as the commit it compares with. Without one, run a check whole instead of picking its tests yourself.
+
+Before running anything, tell the user in a line or two which checks you run, which you skip, and why.
+
+- **All pass or are proven**: when step 3 resolved a conflict no check exercises, try the merged code yourself. Then go to step 5.
 - **One fails**: `<main>` stays where it is. Find out whether `<main>` fails too: `git switch --detach <main>`, run the failing check, `git switch <branch>`. Then stop: report the failure, which side it comes from, and the fix you'd make, and offer to make it. On a yes, make the fix, commit it (amended into the squashed commit when there is one), and run this step again.
+- **A test only runs out of time**: run its file again by itself, once. When it passes, the check has passed; otherwise it has failed.
 - **One leaves tracked files modified**, such as a formatter: it has failed, and the edits it made are the fix. Stop, skip the comparison with `<main>`, list the files, and offer to commit them the same way.
 - **One can't run** (it needs a simulator, a device, a service, or access you don't have), **or the project has none**: say which, and ask whether to land anyway.
 
@@ -138,7 +153,7 @@ Landed `<branch>` on `<main>`: <commits landed> commit(s), <squashed from <commi
 
 - `<short sha>` <title> <one line per commit landed; for a squashed one, its body too>
 
-Checks: <each check that ran, and its result; one that failed first, and the fix; each that didn't, and why; what you tried by hand>
+Checks: <each check that ran, and its result; one that failed first, and the fix; each one skipped, and its proof, adding "not known to pass on `<main>`" when it reads nothing the branch changes and you haven't seen it pass there; each that couldn't run, and why; what you tried by hand>
 Conflicts resolved: <file: what each side changed, and how both were kept or which one the user chose>
 Remote: <not fetched, and why | <main> updated from it first; its old SHA when its own commits were rebased | still ahead by <n> commits, as you chose>
 Uncommitted: <files left out, or left alone in the main checkout>

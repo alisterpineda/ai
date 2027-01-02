@@ -1,6 +1,6 @@
 {
   "name": "swe",
-  "version": "4.52.0",
+  "version": "4.53.0",
   "description": "Software-engineering workflow skills: diagnose bugs from tickets, specs, or a description down to their root cause, turn a design conversation into a spec file, plan how to build a spec, tickets, or an agreed design against the real code, step by step with the test each step writes first, implement it in the session, or through worker subagents when asked, with a review-and-fix loop over the result that commits the work when nothing is left open, reviews on the vendor's smart tier and workers on its fast tier, never above the session's model, run that same loop on uncommitted work built another way, review code for correctness, the repo's written standards, and conformance to a spec, then commit with staging and message conventions, and write the PR title and description or land the branch on the local default branch without a PR.",
   "author": {
     "name": "Alister Pineda",
